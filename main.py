@@ -1,19 +1,19 @@
 import logging
 import sys
 
-from api import ClockifyAPI
+from api import ClockifyAPI, RedmineAPI
 from config import config
 from utils import today_start, today_end
 
 
 def main():
-    clock = ClockifyAPI(config.CLOCKIFY_TOKEN)
-    for activity in clock.get_activities(
-        start=today_start(),
-        end=today_end()
-    ):
-        print(activity)
-    # red = RedmineAPI(config.REDMINE_TOKEN)
+    if False:
+        clock = ClockifyAPI(config.CLOCKIFY_TOKEN)
+        red = RedmineAPI(config.REDMINE_TOKEN)
+        red.track_activities(clock.get_activities(
+            start=today_start(),
+            end=today_end()
+        ))
 
 
 if __name__ == "__main__":
