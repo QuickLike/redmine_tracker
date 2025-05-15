@@ -9,14 +9,11 @@ from utils import today_start, today_end
 def main():
     clock = ClockifyAPI(config.CLOCKIFY_TOKEN)
     red = RedmineAPI(config.REDMINE_TOKEN)
-    if False:
-        tracked_activities = red.track_activities(clock.get_activities(
-            start=today_start(),
-            end=today_end()
-        ))
-        clock.mark_tracked(tracked_activities)
-
-
+    tracked_activities = red.track_activities(clock.get_activities(
+        start=today_start(),
+        end=today_end()
+    ))
+    clock.mark_tracked(tracked_activities)
 
 
 if __name__ == "__main__":
