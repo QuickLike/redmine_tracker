@@ -49,6 +49,10 @@ class ClockifyConfig:
     @property
     def datetime_format(self):
         return "%Y-%m-%dT%H:%M:%SZ"
+    
+    @property
+    def update_time_entry(self):
+        return "/workspaces/{workspaceId}/time-entries/{id}"
 
 
 config = Config()
