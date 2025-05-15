@@ -1,7 +1,7 @@
 import logging
 import sys
 
-from api import ClockifyAPI, RedmineAPI
+from api import ClockifyAPI
 from config import config
 from utils import today_start, today_end
 
