@@ -52,7 +52,7 @@ class ClockifyConfig:
     
     @property
     def update_time_entry(self):
-        return "/workspaces/{workspaceId}/time-entries/{id}"
+        return "/workspaces/{workspace_id}/time-entries/{id}"
 
 
 config = Config()
