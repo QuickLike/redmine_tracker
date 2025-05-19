@@ -2,7 +2,7 @@ import logging
 import sys
 
 from api import ClockifyAPI, RedmineAPI
-from config import config, configure_argument_parser
+from config import arg_parser, config
 from utils import format_date, str_to_date, today_start, today_end
 
 
@@ -11,7 +11,6 @@ USER_ID = config.CLOCKIFY_USER_ID
 
 
 def main():
-    arg_parser = configure_argument_parser()
     args = arg_parser.parse_args()
     start, end = None, None
     if args.start:
@@ -30,11 +29,11 @@ def main():
     red = RedmineAPI(config.REDMINE_TOKEN)
     activities = clock.get_activities(
         start=format_date(start),
-        end=format_date(end)
+        end=format_date(end),
+        **{"page-size": args.page_size},
     )
-    # tracked_activities = red.track_activities(activities)
-    # clock.mark_tracked(tracked_activities)
-    print(activities[-1])
+    tracked_activities = red.track_activities(activities)
+    clock.mark_tracked(tracked_activities)
 
 
 if __name__ == "__main__":

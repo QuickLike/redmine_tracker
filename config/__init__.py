@@ -27,6 +27,12 @@ def configure_argument_parser():
         '--end',
         help='Дата окончания парсинга активностей в формате гггг-мм-дд'
     )
+    parser.add_argument(
+        '-p',
+        '--page-size',
+        help='Количество задач для вывода'
+    )
     return parser
 
+arg_parser = configure_argument_parser()
 config = Config()
