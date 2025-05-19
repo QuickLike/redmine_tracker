@@ -18,8 +18,11 @@ def main():
     if args.end:
         end = str_to_date(args.end)
     if args.start is None and args.end is None:
+        logging.info("Парсим задачи за сегодняшний день")
         start = today_start()
         end = today_end()
+    else:
+        logging.info("Парсим задачи" + (f" с {start.date()} " if start else " ") + (f"до {end.date()}" if end else ""))
 
     clock = ClockifyAPI(
         token=config.CLOCKIFY_TOKEN,
@@ -28,9 +31,11 @@ def main():
     )
     red = RedmineAPI(config.REDMINE_TOKEN)
     activities = clock.get_activities(
-        start=format_date(start),
-        end=format_date(end),
-        **{"page-size": args.page_size},
+        **{
+            "start": format_date(start),
+            "end": format_date(end),
+            "page-size": args.page_size,
+        },
     )
     tracked_activities = red.track_activities(activities)
     clock.mark_tracked(tracked_activities)
