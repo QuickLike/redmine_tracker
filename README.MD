@@ -68,7 +68,7 @@ python track.py
 | `-h [--help]`     | Показать справку                                        | `python tack.py --help`              |
 | `-s [--start]`    | Дата начала парсинга активностей в формате гггг-мм-дд   | `python track.py --start 2025-05-19` |
 | `-e [--end]`      | Дата окончания парсинга активностей в формате гггг-мм-дд| `python track.py -e 2025-05-19`      |
-| `-p [--page-size]`| Количество задач для вывода                             | `python track.py --page-size 15`     |
+| `-p [--page-size]`| Количество задач для вывода. Выведет последние n записей| `python track.py --page-size 15`     |
 
 
 [Власов Эдуард](https://github.com/QuickLike)
