@@ -2,6 +2,7 @@ annotated-types==0.7.0
 asarPy==1.0.1
 certifi==2025.4.26
 charset-normalizer==3.4.2
+colorama==0.4.6
 idna==3.10
 pydantic==2.11.4
 pydantic-settings==2.9.1
