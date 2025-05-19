@@ -59,7 +59,7 @@ CLOCKIFY_WORKSPACE_ID=<workspace_id_clockify>
 ## Запуск.
 
 ```
-python main.py
+python track.py
 ```
 
 
