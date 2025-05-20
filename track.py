@@ -30,6 +30,8 @@ def main():
         user_id=USER_ID
     )
     red = RedmineAPI(config.REDMINE_TOKEN)
+    db.insert_tags(clock.get_tags())
+    db.insert_vetro_projects(config.VETRO_PROJECTS)
     activities = clock.get_activities(
         **{
             "start": format_date(start),
@@ -38,12 +40,16 @@ def main():
         },
     )
     db.insert_activities(activities)
-    db.insert_tags(clock.get_tags())
-    db.insert_vetro_projects(config.VETRO_PROJECTS)
+    db.insert_time_entries(activities)
+    db.insert_activity_types({
+        9: "Разработка",
+        8: "Бизнес-анализ",
+        57: "Code review",
+        58: "Внутренние консультации",
+        60: "Поддержка",
+    })
     # tracked_activities = red.track_activities(activities)
     # clock.mark_tracked(tracked_activities)
-    for activity in activities:
-        print(activity)
 
 
 if __name__ == "__main__":
