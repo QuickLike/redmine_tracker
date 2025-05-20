@@ -37,8 +37,10 @@ def main():
             "page-size": args.page_size,
         },
     )
-    tracked_activities = red.track_activities(activities)
-    clock.mark_tracked(tracked_activities)
+    # tracked_activities = red.track_activities(activities)
+    # clock.mark_tracked(tracked_activities)
+    for activity in activities:
+        print(activity)
 
 
 if __name__ == "__main__":

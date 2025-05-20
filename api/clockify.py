@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 import logging
 
 from colorama import Fore
@@ -51,6 +51,7 @@ class ClockifyAPI(ClockifyConfig):
                         task_title=task_title,
                         project_id=activity["projectId"],
                         vetro_project_id=activity["taskId"],
+                        vetro_project_title=config.VETRO_PROJECTS.get(activity.get("taskId")),
                         description=activity["description"],
                         time_spent=time_to_hour((end if end else datetime.now()) - start),
                         date_start=start,
