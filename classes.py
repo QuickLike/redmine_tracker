@@ -6,6 +6,7 @@ from datetime import datetime
 class Activity:
     id: str
     task_id: int
+    vetro_project_id: str
     task_title: str
     tag_id: str
     description: str

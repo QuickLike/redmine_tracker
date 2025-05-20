@@ -50,6 +50,7 @@ class ClockifyAPI(ClockifyConfig):
                         task_id=task_id,
                         task_title=task_title,
                         project_id=activity["projectId"],
+                        vetro_project_id=activity["taskId"],
                         description=activity["description"],
                         time_spent=time_to_hour((end if end else datetime.now()) - start),
                         date_start=start,
@@ -86,6 +87,7 @@ class ClockifyAPI(ClockifyConfig):
                         "end": activity.date_end.strftime(config.DATETIME_FORMAT) if activity.date_end else None,
                         "description": activity.description,
                         "tagIds": [activity.tag_id],
+                        "taskId": activity.vetro_project_id,
                         "projectId": activity.project_id
                     }, headers={
                         "X-API-KEY": self.token
