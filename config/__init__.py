@@ -1,6 +1,8 @@
 import argparse
 from pydantic_settings import BaseSettings
 
+from db.db import Database
+
 
 from .clockify import ClockifyConfig  # noqa: F401
 from .redmine import RedmineConfig  # noqa: F401
@@ -11,6 +13,8 @@ class Config(BaseSettings):
     REDMINE_TOKEN: str
     CLOCKIFY_USER_ID: str
     CLOCKIFY_WORKSPACE_ID: str
+
+    DB_NAME: str = "RedmineTracker.db"
 
     DATETIME_FORMAT: str = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -57,3 +61,4 @@ def configure_argument_parser():
 
 arg_parser = configure_argument_parser()
 config = Config()
+db = Database(config.DB_NAME)

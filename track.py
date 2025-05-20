@@ -2,7 +2,7 @@ import logging
 import sys
 
 from api import ClockifyAPI, RedmineAPI
-from config import arg_parser, config
+from config import arg_parser, config, db
 from utils import format_date, str_to_date, today_start, today_end
 
 
@@ -37,6 +37,7 @@ def main():
             "page-size": args.page_size,
         },
     )
+    db.insert_activities(activities)
     # tracked_activities = red.track_activities(activities)
     # clock.mark_tracked(tracked_activities)
     for activity in activities:

@@ -7,9 +7,9 @@ from enums import ClockifyProjects, VetroProjects
 @dataclass
 class Activity:
     id: str
-    task_id: int
     vetro_project_id: VetroProjects
     vetro_project_title: str
+    task_id: int
     task_title: str
     tag_id: str
     description: str
