@@ -61,5 +61,5 @@ class RedmineAPI(RedmineConfig):
             logging.error("Invalid Token for RedmineAPI")
             raise InvalidToken
         resp = resp.json()['user']
-        logging.debug({"login": resp["login"], "email": resp["mail"], "full_name": f"{resp["firstname"]} {resp["lastname"]}"})
+        logging.debug({"login": resp["login"], "email": resp["mail"], "full_name": f'{resp["firstname"]} {resp["lastname"]}'})
         return token

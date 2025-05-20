@@ -31,7 +31,7 @@ class ClockifyAPI(ClockifyConfig):
         result = []
         for activity in tqdm(activities, desc="Парсинг задач"):
             if not activity.get("tagIds"):
-                logging.info(f"{activity["timeInterval"]["start"]}: {activity["description"]} - У задачи нет тегов")
+                logging.info(f'{activity["timeInterval"]["start"]}: {activity["description"]} - У задачи нет тегов')
                 continue
             for tag_id in activity.get("tagIds", {"tagIds": []}):
                 start = datetime.strptime(activity["timeInterval"]["start"], config.DATETIME_FORMAT)
@@ -41,7 +41,7 @@ class ClockifyAPI(ClockifyConfig):
                 try:
                     task_id, task_title = tag.title.split(" - ")
                 except ValueError:
-                    logging.info(f"{activity["timeInterval"]["start"]}: {activity["description"]} - Неправильный формат тега {tag}")
+                    logging.info(f'{activity["timeInterval"]["start"]}: {activity["description"]} - Неправильный формат тега {tag}')
                     continue
                 result.append(
                     Activity(

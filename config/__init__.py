@@ -1,11 +1,13 @@
 import argparse
 from pydantic_settings import BaseSettings
+from dotenv import load_dotenv
 
 from db.db import Database
 
-
 from .clockify import ClockifyConfig  # noqa: F401
 from .redmine import RedmineConfig  # noqa: F401
+
+load_dotenv()
 
 
 class Config(BaseSettings):

@@ -38,6 +38,8 @@ def main():
         },
     )
     db.insert_activities(activities)
+    db.insert_tags(clock.get_tags())
+    db.insert_vetro_projects(config.VETRO_PROJECTS)
     # tracked_activities = red.track_activities(activities)
     # clock.mark_tracked(tracked_activities)
     for activity in activities:
