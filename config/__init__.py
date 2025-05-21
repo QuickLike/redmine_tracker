@@ -17,6 +17,7 @@ class Config(BaseSettings):
     CLOCKIFY_WORKSPACE_ID: str
 
     DB_NAME: str = "RedmineTracker.db"
+    SQL_PATH: str = "config/RedmineTracker.sql"
 
     DATETIME_FORMAT: str = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -59,8 +60,14 @@ def configure_argument_parser():
         '--page-size',
         help='Количество задач для вывода'
     )
+    parser.add_argument(
+        '-d',
+        '--debug',
+        action="store_true",
+        help='Режим отладки. Не загружает трудочасы в Redmine'
+    )
     return parser
 
 arg_parser = configure_argument_parser()
 config = Config()
-db = Database(config.DB_NAME)
+db = Database(config.DB_NAME, config.SQL_PATH)
