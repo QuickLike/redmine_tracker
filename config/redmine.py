@@ -14,3 +14,7 @@ class RedmineConfig:
     @property
     def datetime_format(self):
         return "%Y-%m-%d"
+    
+    @property
+    def time_entry_activities(self):
+        return "/enumerations/time_entry_activities.json"

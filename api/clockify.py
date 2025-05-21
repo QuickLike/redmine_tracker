@@ -6,7 +6,7 @@ import requests
 from tqdm import tqdm
 
 from config import ClockifyConfig, config
-from classes import Activity, Tag
+from classes import Activity, ActivityType, Tag
 from exceptions import InvalidToken
 from utils import time_to_hour
 
@@ -106,9 +106,7 @@ class ClockifyAPI(ClockifyConfig):
             except Exception as e:
                 logger.error(e)
                 return
-        
 
-    
     def _check_token(self, token: str) -> str:
         resp = requests.get(self.base_url + self.user_url, headers={"X-API-KEY": token})
         if not resp.ok:

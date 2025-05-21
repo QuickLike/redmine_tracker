@@ -1,1 +1,1 @@
-from .classes import Activity, Tag
+from .classes import Activity, ActivityType, Tag  # noqa: F401

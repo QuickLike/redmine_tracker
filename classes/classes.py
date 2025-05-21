@@ -30,3 +30,12 @@ class Tag:
 
     def __str__(self):
         return self.title
+    
+
+@dataclass
+class ActivityType:
+    id: str
+    title: str
+
+    def __str__(self):
+        return self.title
