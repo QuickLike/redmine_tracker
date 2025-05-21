@@ -49,11 +49,13 @@ pip install -r requirements.txt
 touch .env
 ```
 ```env
-REDMINE_TOKEN=<api_ключ_redmine>
-CLOCKIFY_TOKEN=<api_ключ_clockify>
-CLOCKIFY_USER_ID=<user_id_clockify>
-CLOCKIFY_WORKSPACE_ID=<workspace_id_clockify>
+*REDMINE_TOKEN=<api_ключ_redmine>
+*CLOCKIFY_TOKEN=<api_ключ_clockify>
+*CLOCKIFY_USER_ID=<user_id_clockify>
+*CLOCKIFY_WORKSPACE_ID=<workspace_id_clockify>
 ```
+* - Обязательные
+? - Опциональные
 
 
 ## Запуск.
