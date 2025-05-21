@@ -17,6 +17,7 @@ USER_ID = config.CLOCKIFY_USER_ID
 
 class RedmineAPI(RedmineConfig):
     def __init__(self, token):
+        super().__init__()
         self.token = self._check_token(token) 
 
     def track_activities(self, activities: list[Activity]) -> list[Activity]:
