@@ -54,7 +54,7 @@ touch .env
 *CLOCKIFY_USER_ID=<user_id_clockify>
 *CLOCKIFY_WORKSPACE_ID=<workspace_id_clockify>
 ```
-* - Обязательные
+\* - Обязательные\n
 ? - Опциональные
 
 
