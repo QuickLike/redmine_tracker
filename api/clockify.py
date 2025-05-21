@@ -6,7 +6,7 @@ import requests
 from tqdm import tqdm
 
 from config import ClockifyConfig, config
-from classes import Activity, ActivityType, Tag
+from classes import Activity, Tag, VetroProject
 from exceptions import InvalidToken
 from utils import time_to_hour
 
@@ -78,6 +78,16 @@ class ClockifyAPI(ClockifyConfig):
             id=tag["id"],
             title=tag["name"]
         ) for tag in tags]
+    
+    def get_vetro_projects(self) -> list[VetroProject]:
+        projects = requests.get(self.base_url + self.projects_url, headers={"X-API-KEY": self.token}).json()
+        for project in projects:
+            if not project.get("archived"):
+                vetro_projects = requests.get(self.base_url + self.tasks_url(project.get("id")), headers={"X-API-KEY": self.token}).json()
+                return [VetroProject(
+                    id=vetro_project["id"],
+                    title=vetro_project["name"]
+                ) for vetro_project in vetro_projects]
     
     def mark_tracked(self, activities: list[Activity]):
         for activity in activities:

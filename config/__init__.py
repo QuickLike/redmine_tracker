@@ -66,6 +66,12 @@ def configure_argument_parser():
         action="store_true",
         help='Режим отладки. Не загружает трудочасы в Redmine'
     )
+    parser.add_argument(
+        '-i',
+        '--init-db',
+        action="store_true",
+        help='Режим инициализации бд.\nПодгружает с серверов теги, виды деятельности и проекты Ветро'
+    )
     return parser
 
 arg_parser = configure_argument_parser()

@@ -34,6 +34,14 @@ class Tag:
 
 @dataclass
 class ActivityType:
+    id: int
+    title: str
+
+    def __str__(self):
+        return self.title
+    
+@dataclass
+class VetroProject:
     id: str
     title: str
 

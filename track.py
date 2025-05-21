@@ -47,8 +47,12 @@ def main():
     )
     red = RedmineAPI(config.REDMINE_TOKEN)
 
-    db.insert_tags(clock.get_tags())
-    db.insert_vetro_projects(config.VETRO_PROJECTS)
+    if args.init_db:
+        logger.info("Обновление базы данных...")
+        db.insert_tags(clock.get_tags())
+        db.insert_vetro_projects(clock.get_vetro_projects())
+        db.insert_activity_types(red.get_time_entry_activities())
+
     activities = clock.get_activities(
         **{
             "start": format_date(start),
@@ -57,7 +61,6 @@ def main():
         },
     )
     db.insert_activities(activities)
-    db.insert_activity_types(red.get_time_entry_activities())
     if args.debug:
         logger.debug("Пропускаем этап загрузки трудочасов")
         return

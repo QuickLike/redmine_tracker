@@ -25,3 +25,10 @@ class ClockifyConfig:
     
     def update_time_entry(self, activity_id):
         return f"/workspaces/{self.workspace_id}/time-entries/{activity_id}"
+    
+    @property
+    def projects_url(self):
+        return f"/workspaces/{self.workspace_id}/projects"
+
+    def tasks_url(self, project_id: str):
+        return f"{self.projects_url}/{project_id}/tasks"

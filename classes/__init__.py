@@ -1,1 +1,1 @@
-from .classes import Activity, ActivityType, Tag  # noqa: F401
+from .classes import Activity, ActivityType, Tag, VetroProject  # noqa: F401

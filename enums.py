@@ -1,7 +1,7 @@
 from enum import IntEnum, StrEnum
 
 
-class ActivityType(IntEnum):
+class ActivityTypes(IntEnum):
     DEVELOPMENT = 9
     BUSINESS_ANALYZE = 8
     CODE_REVIEW = 57
