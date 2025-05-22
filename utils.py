@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import re
 from typing import Optional
 
 from config import config
@@ -28,3 +29,6 @@ def str_to_date(date: str) -> Optional[datetime]:
 def format_date(date: datetime) -> datetime:
     if date:
         return date.strftime(config.DATETIME_FORMAT)
+    
+def parse_task_id(tag: str) -> int:
+    return int(re.search(r"^(?P<task_id>\d{5})", tag).group("task_id"))

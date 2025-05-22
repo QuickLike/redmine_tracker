@@ -23,6 +23,7 @@ class Database:
             logger.error("Ошибка при инициализации БД:", e)
             self.con.rollback()
 
+    # Сделать изменение поля is_tracked при IntegrityError
     def insert_activities(self, activities: list[Activity]):
         cur = self.con.cursor()
         is_updated = True
@@ -53,7 +54,6 @@ class Database:
         if not is_updated:
             logging.info("База данных устарела. Рекомендуем обновить с помощью флага -i [--init-db]")
 
-    # Доделать
     def insert_time_entries(self, activities: list[Activity]):
         cur = self.con.cursor()
         for act in activities:

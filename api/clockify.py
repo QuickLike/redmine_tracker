@@ -8,7 +8,7 @@ from tqdm import tqdm
 from config import ClockifyConfig, config
 from classes import Activity, Tag, VetroProject
 from exceptions import InvalidToken
-from utils import time_to_hour
+from utils import parse_task_id, time_to_hour
 
 
 logger = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ class ClockifyAPI(ClockifyConfig):
                 time_worked_out_total += time_to_hour((end if end else datetime.utcnow()) - start)
                 tag = [tag for tag in self.get_tags() if tag.id == tag_id][0]
                 try:
-                    task_id, _ = tag.title.split(" - ")
+                    task_id = parse_task_id(tag.title)
                 except ValueError:
                     logger.info(f'{activity["timeInterval"]["start"]}: {activity["description"]} - Неправильный формат тега {tag}')
                     continue
