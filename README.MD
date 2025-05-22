@@ -16,7 +16,7 @@
 ### Запуск:
 Клонируйте [репозиторий](https://git.sbps.ru/e.vlasov/redmine_tracker) и перейдите в него в командной строке:
 ```bash
-git clone https://git.sbps.ru/e.vlasov/redmine_tracker
+git clone https://git.sbps.ru/e.vlasov/redmine_tracker.git
 
 cd redmine_tracker
 ```
