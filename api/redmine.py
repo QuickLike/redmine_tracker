@@ -1,5 +1,6 @@
 import logging
 
+from colorama import Fore
 import requests
 from tqdm import tqdm
 
@@ -46,7 +47,7 @@ class RedmineAPI(RedmineConfig):
                         tracked.append(activity)
                         logger.debug(activity)
                     else:
-                        logger.error(f"{activity} Не была затрекана")
+                        logger.error(Fore.RED + f"{activity} Не была затрекана" + Fore.RED)
                         logger.error(f"{resp.json()['errors']} {resp.status_code}")
                 except Exception as e:
                     logger.error(e)

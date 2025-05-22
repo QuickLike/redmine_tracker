@@ -11,6 +11,8 @@ logging.basicConfig(
 )
 
 
+from colorama import Fore  # noqa: E402
+
 from api import ClockifyAPI, RedmineAPI  # noqa: E402
 from config import arg_parser, config, db  # noqa: E402
 from utils import format_date, str_to_date, today_start, today_end  # noqa: E402
@@ -48,10 +50,15 @@ def main():
     red = RedmineAPI(config.REDMINE_TOKEN)
 
     if args.init_db:
-        logger.info("Обновление базы данных...")
-        db.insert_tags(clock.get_tags())
-        db.insert_vetro_projects(clock.get_vetro_projects())
-        db.insert_activity_types(red.get_time_entry_activities())
+        logger.info(Fore.YELLOW + "Обновление базы данных..." + Fore.RESET)
+        try:
+            db.insert_tags(clock.get_tags())
+            db.insert_vetro_projects(clock.get_vetro_projects())
+            db.insert_activity_types(red.get_time_entry_activities())
+        except Exception as e:
+            logger.error(Fore.RED + f"Ошибка при обновлении базы данных: {e}" + Fore.RESET)
+        else:
+            logger.info(Fore.GREEN + "База данных теперь актуальна." + Fore.RESET)
 
     activities = clock.get_activities(
         **{
@@ -70,7 +77,6 @@ def main():
         db.insert_time_entries(tracked_activities)
     except Exception as e:
         logger.error(e)
-
 
 if __name__ == "__main__":
     main()
