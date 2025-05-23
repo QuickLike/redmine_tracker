@@ -23,7 +23,6 @@ class Database:
             logger.error("Ошибка при инициализации БД:", e)
             self.con.rollback()
 
-    # Сделать изменение всех полей при IntegrityError
     def insert_activities(self, activities: list[Activity]):
         is_updated = True
         for act in activities:
