@@ -23,7 +23,7 @@ class Database:
             logger.error("Ошибка при инициализации БД:", e)
             self.con.rollback()
 
-    # Сделать изменение поля is_tracked при IntegrityError
+    # Сделать изменение всех полей при IntegrityError
     def insert_activities(self, activities: list[Activity]):
         cur = self.con.cursor()
         is_updated = True
