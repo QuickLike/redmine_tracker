@@ -123,3 +123,17 @@ class ClockifyAPI(ClockifyConfig):
         resp = resp.json()
         logger.debug({"id": resp["id"], "email": resp["email"], "name": resp["name"]})
         return token
+
+    def getenvs(self):
+        resp = requests.get(self.base_url + self.user_url, headers={"X-API-KEY": self.token})
+        filename = ".env.txt"
+        if not resp.ok:
+            logger.error(resp.json())
+            raise requests.exceptions.RequestException(Fore.RED + "Ошибка запроса.")
+        with open(filename, "w") as file:
+            try:
+                file.write(f"USER_ID={resp.json()['id']}\nWORKSPACE_ID={resp.json()['activeWorkspace']}")
+                logger.info(f"{Fore.GREEN}Необходимые переменные были сохранены в файл {filename}{Fore.RESET}")
+            except Exception as e:
+                logger.error(f"{Fore.RED}Не удалось сохранить необходимые переменные.{Fore.RESET}")
+                raise e

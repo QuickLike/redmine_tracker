@@ -12,8 +12,8 @@ from exceptions import InvalidToken
 logger = logging.getLogger(__name__)
 
 
-WORKSPACE_ID = config.CLOCKIFY_WORKSPACE_ID
-USER_ID = config.CLOCKIFY_USER_ID
+WORKSPACE_ID = config.WORKSPACE_ID
+USER_ID = config.USER_ID
 
 
 class RedmineAPI(RedmineConfig):

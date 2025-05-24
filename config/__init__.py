@@ -13,9 +13,10 @@ load_dotenv()
 class Config(BaseSettings):
     CLOCKIFY_TOKEN: str
     REDMINE_TOKEN: str
-    CLOCKIFY_USER_ID: str
-    CLOCKIFY_WORKSPACE_ID: str
+    USER_ID: str = None
+    WORKSPACE_ID: str = None
 
+    ENV_TXT: str = ".env.txt"
     DB_NAME: str = "RedmineTracker.db"
     SQL_PATH: str = "config/RedmineTracker.sql"
 

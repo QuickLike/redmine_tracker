@@ -11,6 +11,7 @@
 |Описание задачи (Description)|Комментарий|Уточнение у аналитика|
 |Теги (Tags)|<Задача> - <Название задачи>|28882 - Прочие активности по Ветро|
 |Трекать/Не трекать (Billable/Non-billable)|<Занесена в Redmine или нет>|Если выбрано, то активность будет перенесена
+<br>
 Тег обязательно должен содержать номер задачи (5 цифр) в начале.<br>
 28882 - Прочие активности<br>
 28882<br>
@@ -54,11 +55,11 @@ touch .env
 ```env
 *REDMINE_TOKEN=<api_ключ_redmine>
 *CLOCKIFY_TOKEN=<api_ключ_clockify>
-*CLOCKIFY_USER_ID=<user_id_clockify>
-*CLOCKIFY_WORKSPACE_ID=<workspace_id_clockify>
+?USER_ID=<user_id_clockify>
+?WORKSPACE_ID=<workspace_id_clockify>
 ```
-\* - Обязательные<br>
-? - Опциональные
+\* - Обязательные.<br>
+? - Опциональные. Могут быть пустыми, но не должны отсутствовать вовсе.
 
 
 ## Запуск.
