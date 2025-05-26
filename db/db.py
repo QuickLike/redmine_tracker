@@ -10,6 +10,10 @@ logger = logging.getLogger(__name__)
 
 
 class Database:
+    """Класс для работы с SQLite базой данных приложения.
+
+    Обеспечивает сохранение и обновление данных из Clockify и Redmine.
+    """
     def __init__(self, db_name: str, sql_path: str):
         self.con = sq.connect(db_name)
         self.cursor = self.con.cursor()
