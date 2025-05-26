@@ -17,6 +17,10 @@ USER_ID = config.USER_ID
 
 
 class RedmineAPI(RedmineConfig):
+    """API клиент для взаимодействия с Redmine.
+
+    Позволяет заносить трудочасы и получать виды деятельности.
+    """
     def __init__(self, token):
         super().__init__()
         self.token = self._check_token(token) 

@@ -15,6 +15,10 @@ logger = logging.getLogger(__name__)
 
 
 class ClockifyAPI(ClockifyConfig):
+    """API клиент для взаимодействия с Clockify.
+
+    Позволяет получать активности, теги, проекты ветро и помечать активности затрканными.
+    """
     def __init__(self, token: str, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.token = self._check_token(token)
