@@ -17,7 +17,7 @@ class Config(BaseSettings):
     WORKSPACE_ID: str = None
 
     ENV_TXT: str = ".env.txt"
-    DB_NAME: str = "RedmineTracker.db"
+    DB_NAME: str = "db/RedmineTracker.db"
     SQL_PATH: str = "config/RedmineTracker.sql"
 
     DATETIME_FORMAT: str = "%Y-%m-%dT%H:%M:%SZ"

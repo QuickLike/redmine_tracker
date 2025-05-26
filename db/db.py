@@ -22,7 +22,7 @@ class Database:
             self.con.commit()
             logger.info("База данных успешно инициализирована!")
         except Exception as e:
-            logger.error("Ошибка при инициализации БД:", e)
+            logger.error("Ошибка при инициализации БД: ", e)
             self.con.rollback()
 
     def insert_activities(self, activities: list[Activity]):
