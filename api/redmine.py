@@ -23,7 +23,7 @@ class RedmineAPI(RedmineConfig):
 
     def track_activities(self, activities: list[Activity]) -> list[Activity]:
         if len(activities) == 0:
-            logger.info("Нет задач для занесения трудочасов")
+            logger.info(Fore.YELLOW + "Нет задач для занесения трудочасов" + Fore.RESET)
             return
         tracked = []
         for activity in tqdm(activities, desc="Занесение трудочасов"):
@@ -54,9 +54,9 @@ class RedmineAPI(RedmineConfig):
                 logger.error(e)
                 continue
         if len(activities) == len(tracked):
-            logger.info("Все задачи были успешно занесены в Redmine")
+            logger.info(Fore.GREEN + "Все задачи были успешно занесены в Redmine" + Fore.RESET)
         else:
-            logger.info(f"Не все задачи были занесены в Redmine. Занесено {len(tracked)}")
+            logger.info(f"{Fore.YELLOW}Не все задачи были занесены в Redmine. Занесено {len(tracked)}{Fore.RESET}")
         return tracked
     
     def get_time_entry_activities(self) -> list[ActivityTypes]:
