@@ -1,6 +1,8 @@
 import logging
 import sqlite3 as sq
 
+from colorama import Fore
+
 from classes import Activity, ActivityType, Tag, VetroProject
 from enums import ActivityTypes
 
@@ -66,7 +68,7 @@ class Database:
             finally:
                 self.con.commit()
         if not is_updated:
-            logging.info("База данных устарела. Рекомендуем обновить с помощью флага -i [--init-db]")
+            logging.info(Fore.YELLOW + "База данных устарела. Рекомендуем обновить с помощью флага -i [--init-db]" + Fore.RESET)
 
     def insert_time_entries(self, activities: list[Activity]):
         for act in activities:

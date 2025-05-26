@@ -40,6 +40,5 @@ CREATE TABLE IF NOT EXISTS "time_entry" (
     "task_id" INTEGER NOT NULL,
     "activity_type_id" INTEGER NOT NULL,
     FOREIGN KEY ("activity_id") REFERENCES "activities"("id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-    FOREIGN KEY ("task_id") REFERENCES "activities"("id") ON UPDATE NO ACTION ON DELETE NO ACTION,
     FOREIGN KEY ("activity_type_id") REFERENCES "activity_types"("id") ON UPDATE NO ACTION ON DELETE NO ACTION
 );
