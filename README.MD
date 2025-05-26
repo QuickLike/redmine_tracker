@@ -13,13 +13,12 @@
 |Задача (Task)|Название ДО|(Проект ветро): Страховые направления|
 |Проект (Project)|Проект ветро|Ветро: (Задача/Название ДО)|
 |Трекать/Не трекать (Billable/Non-billable)|<Занесена в Redmine или нет>|Если выбрано, то активность будет перенесена|
-<br>
-![Пример](https://downloader.disk.yandex.ru/preview/012da379359495c2c6bad37c79d2d9fcae56837260493ad2dd75cb03199f5505/68347b7e/dEGbShOPpYkNE6asJY36HUtcp8smBuqDhxElguMoRejwrewCl3ItCaunfZRRsErLgmPy0nAr3pSPh9BQZj5Krg%3D%3D?uid=0&filename=Пример%20Clockify.png&disposition=inline&hash=&limit=0&content_type=image%2Fpng&owner_uid=0&tknv=v3&size=2048x2048)
 
 Тег обязательно должен содержать номер задачи (5 цифр) в начале.<br>
 28882 - Прочие активности<br>
 28882<br>
-28882 Прочие активности<br>
+28882 Прочие активности<br><br>
+![Пример](https://downloader.disk.yandex.ru/preview/012da379359495c2c6bad37c79d2d9fcae56837260493ad2dd75cb03199f5505/68347b7e/dEGbShOPpYkNE6asJY36HUtcp8smBuqDhxElguMoRejwrewCl3ItCaunfZRRsErLgmPy0nAr3pSPh9BQZj5Krg%3D%3D?uid=0&filename=Пример%20Clockify.png&disposition=inline&hash=&limit=0&content_type=image%2Fpng&owner_uid=0&tknv=v3&size=2048x2048)
 
 ### Запуск:
 Клонируйте [репозиторий](https://git.sbps.ru/e.vlasov/redmine_tracker) и перейдите в него в командной строке:
