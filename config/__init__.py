@@ -22,6 +22,21 @@ class Config(BaseSettings):
 
     DATETIME_FORMAT: str = "%Y-%m-%dT%H:%M:%SZ"
 
+    MONTHS: dict = {
+        1: "января",
+        2: "февраля",
+        3: "марта",
+        4: "апреля",
+        5: "мая",
+        6: "июня",
+        7: "июля",
+        8: "августа",
+        9: "сентября",
+        10: "октября",
+        11: "ноября",
+        12: "декабря"
+    }
+
 
 def configure_argument_parser():
     parser = argparse.ArgumentParser(description='Трекер трудочасов с Clockify в Redmine')
