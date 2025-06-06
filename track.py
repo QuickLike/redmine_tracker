@@ -103,6 +103,7 @@ def main():
         tracked_activities = red.track_activities(activities)
         clock.mark_tracked(tracked_activities)
         db.insert_time_entries(tracked_activities)
+        db.insert_activities(tracked_activities)
     except Exception as e:
         logger.error(e)
 
