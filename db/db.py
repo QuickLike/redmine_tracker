@@ -147,7 +147,6 @@ class Database:
 
     def insert_user(self, **kwargs):
         """Сохраняет в базу данных пользователя"""
-        print(kwargs.values())
         try:
             self.cursor.execute("""INSERT INTO user(
                                 clockify_user_id, clockify_email, clockify_username,
