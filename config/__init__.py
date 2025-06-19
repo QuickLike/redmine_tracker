@@ -1,4 +1,5 @@
 import argparse
+from datetime import datetime
 from pydantic_settings import BaseSettings
 from dotenv import load_dotenv
 
@@ -15,6 +16,8 @@ class Config(BaseSettings):
     REDMINE_TOKEN: str
     USER_ID: str = None
     WORKSPACE_ID: str = None
+
+    TRIAL_END_DATE: str = datetime.today().strftime("%Y-%m-%d")
 
     ENV_TXT: str = ".env.txt"
     DB_NAME: str = "db/RedmineTracker.db"
@@ -36,6 +39,11 @@ class Config(BaseSettings):
         11: "ноября",
         12: "декабря"
     }
+
+    @property
+    def is_beginner(self):
+        from utils import str_to_date
+        return datetime.today() < str_to_date(self.TRIAL_END_DATE)
 
 
 def configure_argument_parser():
