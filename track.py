@@ -80,7 +80,7 @@ def main():
     if args.init_db:
         logger.info(Fore.YELLOW + "Обновление базы данных..." + Fore.RESET)
         try:
-            db.insert_tags(clock.get_tags())
+            db.insert_tags(clock.get_tags(is_updating=True, **{"page-size": clock.tags_count}))
             db.insert_vetro_projects(clock.get_vetro_projects())
             db.insert_activity_types(red.get_time_entry_activities())
         except Exception as e:
