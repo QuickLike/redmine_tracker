@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS "activity" (
 	"date_start" DATETIME NOT NULL,
 	"date_end" DATETIME,
 	"is_tracked" BOOLEAN NOT NULL DEFAULT false,
-	"vetro_project_id" VARCHAR NOT NULL,
+	"vetro_project_id" VARCHAR,
 	"tag_id" VARCHAR NOT NULL,
 	"project_id" VARCHAR NOT NULL,
 	PRIMARY KEY("id"),
