@@ -9,6 +9,8 @@ class ClockifyConfig:
         self.time_entries_url = f"/{self.workspace_url}/user/{self.user_id}/time-entries"
         self.user_url = "/user"
         self.projects_url = f"{self.workspace_url}/projects"
+
+        self.tags_count = 100
     
     def update_time_entry(self, activity_id):
         return f"{self.workspace_url}/time-entries/{activity_id}"
