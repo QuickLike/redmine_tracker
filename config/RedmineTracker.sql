@@ -8,9 +8,12 @@ CREATE TABLE IF NOT EXISTS "activity" (
 	"is_tracked" BOOLEAN NOT NULL DEFAULT false,
 	"vetro_project_id" VARCHAR,
 	"tag_id" VARCHAR NOT NULL,
+	"task_id" INTEGER,
 	"project_id" VARCHAR NOT NULL,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("author_id") REFERENCES "user"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("task_id") REFERENCES "task"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
@@ -32,6 +35,18 @@ CREATE TABLE IF NOT EXISTS "activity_type" (
 	PRIMARY KEY("id")
 );
 
+CREATE TABLE IF NOT EXISTS "task" (
+	"id" INTEGER,
+	"subject" TEXT,
+	"description" TEXT,
+	"status" TEXT,
+	"priority" TEXT,
+	"author" TEXT,
+	"tracker" TEXT,
+	"project" TEXT,
+	PRIMARY KEY ("id")
+);
+
 CREATE TABLE IF NOT EXISTS "time_entry" (
 	"id" INTEGER,
 	"author_id" INTEGER NOT NULL,
@@ -43,6 +58,9 @@ CREATE TABLE IF NOT EXISTS "time_entry" (
 	"activity_type_id" INTEGER NOT NULL,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("author_id") REFERENCES "user"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("task_id") REFERENCES "task"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
 	FOREIGN KEY ("activity_type_id") REFERENCES "activity_type"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
