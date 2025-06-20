@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS "time_entry" (
 	"activity_type_id" INTEGER NOT NULL,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("author_id") REFERENCES "user"("id")
+	FOREIGN KEY ("activity_type_id") REFERENCES "activity_type"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
