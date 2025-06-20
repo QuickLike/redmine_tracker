@@ -16,7 +16,7 @@ from colorama import Fore  # noqa: E402
 
 from api import ClockifyAPI, RedmineAPI  # noqa: E402
 from config import arg_parser, config, db  # noqa: E402
-from utils import format_date, str_to_date, today_start, today_end  # noqa: E402
+from utils import format_date, str_to_date, today_start, today_end, parse_task_id  # noqa: E402
 
 
 WORKSPACE_ID = config.WORKSPACE_ID
@@ -80,9 +80,22 @@ def main():
     if args.init_db:
         logger.info(Fore.YELLOW + "Обновление базы данных..." + Fore.RESET)
         try:
-            db.insert_tags(clock.get_tags(is_updating=True, **{"page-size": clock.tags_count}))
-            db.insert_vetro_projects(clock.get_vetro_projects())
-            db.insert_activity_types(red.get_time_entry_activities())
+            logging.info(f"{Fore.YELLOW}Получение Тегов{Fore.RESET}")
+            tags = clock.get_tags(is_updating=True, **{"page-size": clock.tags_count})
+            logging.info(f"{Fore.YELLOW}Получение Задач с Redmine{Fore.RESET}")
+            issues = [red.get_issue(parse_task_id(tag.title)) for tag in tags]
+            logging.info(f"{Fore.YELLOW}Получение Проектов Ветро{Fore.RESET}")
+            vetro_projects = clock.get_vetro_projects()
+            logging.info(f"{Fore.YELLOW}Получение Типов деятельности{Fore.RESET}")
+            activity_types = red.get_time_entry_activities()
+            logging.info(f"{Fore.YELLOW}Сохранение Тегов{Fore.RESET}")
+            db.insert_tags(tags)
+            logging.info(f"{Fore.YELLOW}Сохранение Задач Redmine{Fore.RESET}")
+            db.insert_tasks(issues)
+            logging.info(f"{Fore.YELLOW}Сохранение Проектов Ветро{Fore.RESET}")
+            db.insert_vetro_projects(vetro_projects)
+            logging.info(f"{Fore.YELLOW}Сохранение Типов деятелности{Fore.RESET}")
+            db.insert_activity_types(activity_types)
         except Exception as e:
             logger.error(Fore.RED + f"Ошибка при обновлении базы данных: {e}" + Fore.RESET)
         else:
