@@ -49,13 +49,13 @@ CREATE TABLE IF NOT EXISTS "task" (
 
 CREATE TABLE IF NOT EXISTS "time_entry" (
 	"id" INTEGER,
-	"author_id" INTEGER NOT NULL,
 	"description" VARCHAR NOT NULL,
 	"date" DATETIME NOT NULL,
 	"activity_id" VARCHAR NOT NULL,
 	"time_spent" NUMERIC NOT NULL,
 	"task_id" INTEGER NOT NULL,
 	"activity_type_id" INTEGER NOT NULL,
+	"author_id" INTEGER NOT NULL,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("author_id") REFERENCES "user"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION,
