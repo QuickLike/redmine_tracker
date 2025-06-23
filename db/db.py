@@ -122,6 +122,8 @@ class Database:
     
     def insert_vetro_projects(self, vetro_projects: list[VetroProject]):
         """Сохраняет в базу данных Проекты (ДО) Ветро Clockify"""
+        if not vetro_projects:
+            return
         for vetro_project in vetro_projects:
             try:
                 self.cursor.execute("INSERT INTO vetro_project VALUES(?, ?)", (vetro_project.id, vetro_project.title))
