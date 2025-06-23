@@ -33,6 +33,8 @@ class ClockifyAPI(ClockifyConfig):
         """
         time_entries_url = self.time_entries_url
         activities = requests.get(self.base_url + time_entries_url, params=kwargs, headers={"X-API-KEY": self.token}).json()
+        if not activities:
+            return []
         logger.info(f"Получено задач: {len(activities)}")
         time_worked_out_total = 0
 

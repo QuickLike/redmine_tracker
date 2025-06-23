@@ -46,8 +46,11 @@ def main():
 
         if end:
             to_ = f"{end.day} {config.MONTHS.get(end.month)} {end.year} г."
-
-        logger.info(Fore.YELLOW + "Парсим задачи" + (f" с {from_} " if start else " ") + (f"до {to_}" if end else "") + Fore.RESET)
+            
+        if start == end:
+            logger.info(f"{Fore.YELLOW}Парсим задачи за {from_}{Fore.RESET}")
+        else:
+            logger.info(Fore.YELLOW + "Парсим задачи" + (f" с {from_} " if start else " ") + (f"до {to_}" if end else "") + Fore.RESET)
 
     clock = ClockifyAPI(
         token=config.CLOCKIFY_TOKEN,
@@ -82,18 +85,25 @@ def main():
         try:
             logging.info(f"{Fore.YELLOW}Получение Тегов{Fore.RESET}")
             tags = clock.get_tags(is_updating=True, **{"page-size": clock.tags_count})
+            
             logging.info(f"{Fore.YELLOW}Получение Задач с Redmine{Fore.RESET}")
             issues = [red.get_issue(parse_task_id(tag.title)) for tag in tags]
+            
             logging.info(f"{Fore.YELLOW}Получение Проектов Ветро{Fore.RESET}")
             vetro_projects = clock.get_vetro_projects()
+            
             logging.info(f"{Fore.YELLOW}Получение Типов деятельности{Fore.RESET}")
             activity_types = red.get_time_entry_activities()
+            
             logging.info(f"{Fore.YELLOW}Сохранение Тегов{Fore.RESET}")
             db.insert_tags(tags)
+            
             logging.info(f"{Fore.YELLOW}Сохранение Задач Redmine{Fore.RESET}")
             db.insert_tasks(issues)
+            
             logging.info(f"{Fore.YELLOW}Сохранение Проектов Ветро{Fore.RESET}")
             db.insert_vetro_projects(vetro_projects)
+            
             logging.info(f"{Fore.YELLOW}Сохранение Типов деятелности{Fore.RESET}")
             db.insert_activity_types(activity_types)
         except Exception as e:
@@ -108,6 +118,9 @@ def main():
             "page-size": args.page_size,
         },
     ), key=lambda x: x.date_start)
+    if not activities:
+        logger.info(Fore.YELLOW + "Нет задач для занесения трудочасов" + Fore.RESET)
+        return
     db.insert_activities(activities)
     if args.debug:
         logger.debug("Пропускаем этап загрузки трудочасов")
