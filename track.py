@@ -94,7 +94,7 @@ def main():
             
             logging.info(f"{Fore.YELLOW}Получение Типов деятельности{Fore.RESET}")
             activity_types = red.get_time_entry_activities()
-Опти
+
             if tags:
                 logging.info(f"{Fore.YELLOW}Сохранение Тегов{Fore.RESET}")
                 db.insert_tags(tags)
