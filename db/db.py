@@ -257,4 +257,3 @@ class Database:
                 )
             finally:
                 self.con.commit()
-            
