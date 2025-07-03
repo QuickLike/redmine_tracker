@@ -80,3 +80,13 @@ def configure_argument_parser():
 arg_parser = configure_argument_parser()
 config = Config()
 db = Database(config.DB_NAME, config.SQL_PATH)
+
+from api.clockify import ClockifyAPI
+from api.redmine import RedmineAPI
+
+clock = ClockifyAPI(
+    token=config.CLOCKIFY_TOKEN,
+    workspace_id=config.WORKSPACE_ID,
+    user_id=config.USER_ID
+)
+red = RedmineAPI(config.REDMINE_TOKEN)
