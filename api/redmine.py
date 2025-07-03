@@ -4,6 +4,7 @@ from colorama import Fore
 import requests
 from tqdm import tqdm
 
+from classes.classes import Task
 from config import RedmineConfig, config
 from classes import Activity, ActivityType
 from enums import ActivityTypes
@@ -91,10 +92,10 @@ class RedmineAPI(RedmineConfig):
             "username": json["login"]
         }
         
-    def get_issue(self, issue_id: int) -> dict:
+    def get_issue(self, issue_id: int) -> Task:
         """Получает задачу по её id с сервера Redmine"""
         resp = requests.get(
-            self.base_url + self.issues.format(**{"id": issue_id}),
+            self.base_url + self.issue.format(**{"id": issue_id}),
             headers={"X-Redmine-Api-Key": self.token},
             timeout=None
         )
@@ -102,7 +103,7 @@ class RedmineAPI(RedmineConfig):
             logger.error("Ошибка RedmineAPI")
             return {}
         issue = resp.json()["issue"]
-        return {
+        return Task(**{
             "id": issue["id"],
             "subject": issue["subject"],
             "description": issue["description"],
@@ -111,7 +112,32 @@ class RedmineAPI(RedmineConfig):
             "author": issue["author"]["name"],
             "tracker": issue["tracker"]["name"],
             "project": issue["project"]["name"]
-        }
+        })
+        
+    def get_issues(self) -> list[Task]:
+        """Получает задачи с сервера Redmine"""
+        issues = []
+        for i in range(25):
+            resp = requests.get(
+                self.base_url + self.issues,
+                headers={"X-Redmine-Api-Key": self.token},
+                params={"limit": 100, "offset": 100 * i, "status_id": "*"},
+                timeout=None
+            )
+            if not resp.ok or not resp.json():
+                logger.error("Ошибка RedmineAPI")
+                return {}
+            issues.extend(resp.json()["issues"])
+        return [Task(**{
+            "id": issue["id"],
+            "subject": issue["subject"],
+            "description": issue["description"],
+            "status": issue["status"]["name"],
+            "priority": issue["priority"]["name"],
+            "author": issue["author"]["name"],
+            "tracker": issue["tracker"]["name"],
+            "project": issue["project"]["name"]
+        }) for issue in issues]
 
     def _check_token(self):
         user = self.get_user()
