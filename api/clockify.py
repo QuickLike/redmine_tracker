@@ -41,7 +41,7 @@ class ClockifyAPI(ClockifyConfig):
 
         tags = self.get_tags(is_updating=is_updating)
         if not tags:
-            logging.info(f"{Fore.YELLOW}В базе данных нет тегов! Обновите БД при помощи флага -i [--init-db]{Fore.RESET}")
+            logger.info(f"{Fore.YELLOW}В базе данных нет тегов! Обновите БД при помощи флага -i [--init-db]{Fore.RESET}")
             return []
 
         result = []
