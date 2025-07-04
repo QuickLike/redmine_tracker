@@ -31,7 +31,7 @@ class RedmineAPI(RedmineConfig):
         """Заносит трудочасы на сервер Redmine"""
         is_beginner = config.is_beginner
         if is_beginner:
-            logging.info(f"{Fore.YELLOW}Делим трудочасы пополам{Fore.RESET}")
+            logger.info(f"{Fore.YELLOW}Делим трудочасы пополам{Fore.RESET}")
         tracked = []
         for activity in tqdm(activities, desc="Занесение трудочасов"):
             if not(not activity.is_tracked and activity.date_end):
@@ -69,7 +69,7 @@ class RedmineAPI(RedmineConfig):
     def get_time_entry_activities(self) -> list[ActivityTypes]:
         """Получает виды Деятельности с сервера Redmine"""
         resp = requests.get(self.base_url + self.time_entry_activities, headers={"X-Redmine-API-KEY": self.token})
-        logging.debug(resp.json())
+        logger.debug(resp.json())
         if resp.ok:
             return [
                 ActivityType(id=act.get("id"), title=act.get("name"))
@@ -141,4 +141,4 @@ class RedmineAPI(RedmineConfig):
 
     def _check_token(self):
         user = self.get_user()
-        logging.debug(user)
+        logger.debug(user)
