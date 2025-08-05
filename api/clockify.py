@@ -60,7 +60,7 @@ class ClockifyAPI(ClockifyConfig):
                 if not tag:
                     tag = self.get_tags(True, tag_id=tag_id)
                     if tag:
-                        db.insert_tags([tag])
+                        db.insert_tags([tag] if isinstance(tag, Tag) else tag)
                         from config import red
                         try:
                             task_id = parse_task_id(tag.title)

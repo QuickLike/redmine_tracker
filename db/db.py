@@ -110,7 +110,7 @@ class Database:
         """Сохраняет в базу данных теги Clockify"""
         for tag in tags:
             try:
-                self.cursor.execute("INSERT INTO tag VALUES(?, ?)",(tag.id,tag.title))
+                self.cursor.execute("INSERT INTO tag VALUES(?, ?)",(tag.id, tag.title))
             except sq.IntegrityError:
                 self.cursor.execute(
                     """UPDATE tag
