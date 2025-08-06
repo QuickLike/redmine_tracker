@@ -65,7 +65,7 @@ class ClockifyAPI(ClockifyConfig):
                         try:
                             task_id = parse_task_id(tag.title)
                         except Exception as e:
-                            logger.error(e)
+                            logger.error(f"При обновлении тега произошла ошибка: {e}\nПопробуйте обновить флагом -i [--init-db]")
                             continue
                         task = red.get_issue(task_id)
                         if task:
