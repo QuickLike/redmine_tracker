@@ -19,7 +19,7 @@ class Activity:
     is_tracked: bool = False
 
     def __str__(self):
-        return f'|{self.date_start + timedelta(hours=3)}| {self.description} для задачи #{self.task_id}'
+        return f'({self.task_id}) - {self.description};'
 
 
 @dataclass
