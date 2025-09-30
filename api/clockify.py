@@ -157,10 +157,10 @@ class ClockifyAPI(ClockifyConfig):
                 )
                 if resp.ok:
                     logger.debug(resp.json())
-                    logger.info(f"{Fore.GREEN} {activity} помечена как затреканная{Fore.RESET}")
+                    logger.info(f"✅{Fore.GREEN}{activity}{Fore.RESET}")
                 else:
                     logger.debug(resp.json())
-                    logger.error(f"{Fore.RED} {activity} не помечена как затреканная{Fore.RESET}")
+                    logger.error(f"❌{Fore.RED}{activity}{Fore.RESET}")
             except Exception as e:
                 logger.error(e)
                 return
