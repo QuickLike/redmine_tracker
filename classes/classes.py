@@ -19,7 +19,7 @@ class Activity:
     is_tracked: bool = False
 
     def __str__(self):
-        return f'({self.task_id}) - {self.description};'
+        return f'({self.task_id}) - {self.description}'[:60]
 
 
 @dataclass
