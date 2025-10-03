@@ -3,7 +3,7 @@ import sys
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s:%(lineno)d - %(levelname)s - %(message)s',
+    format='%(asctime)s %(name)s:%(lineno)d %(levelname)s %(message)s',
     handlers=[
         logging.FileHandler('app.log', encoding='utf-8'),
         logging.StreamHandler(sys.stdout)

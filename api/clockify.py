@@ -157,10 +157,10 @@ class ClockifyAPI(ClockifyConfig):
                         }
                     )
                 if config.is_debug or resp.ok:
-                    logger.info(f"{Fore.GREEN}{activity}{Fore.RESET}✅")
+                    logger.info(f"{Fore.GREEN}{activity}{Fore.RESET}".ljust(60) + "✅")
                 else:
                     logger.debug(resp.json())
-                    logger.error(f"{Fore.RED}{activity}{Fore.RESET}❌")
+                    logger.error(f"{Fore.RED}{activity}{Fore.RESET}".ljust(60) + "❌")
             except Exception as e:
                 logger.error(e)
                 return
