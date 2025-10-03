@@ -17,6 +17,8 @@ class Config(BaseSettings):
     USER_ID: str = None
     WORKSPACE_ID: str = None
 
+    MODE: str = "prod"
+
     TRIAL_END_DATE: str = datetime.today().strftime("%Y-%m-%d")
 
     ENV_TXT: str = ".env.txt"
@@ -44,6 +46,10 @@ class Config(BaseSettings):
     def is_beginner(self):
         from utils import str_to_date
         return datetime.today() < str_to_date(self.TRIAL_END_DATE)
+    
+    @property
+    def is_debug(self):
+        return self.MODE == "debug"
 
 
 def configure_argument_parser():
