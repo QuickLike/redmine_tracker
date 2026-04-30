@@ -5,6 +5,7 @@ import os
 import re
 from typing import Optional
 
+from aiogram import Bot
 from colorama import Fore
 
 from config import config
@@ -40,9 +41,11 @@ def format_date(date: datetime) -> datetime:
 def parse_task_id(tag: str) -> int:
     return int(re.search(r"^(?P<task_id>\d{5})", tag).group("task_id"))
 
-def db_update():
+async def db_update(bot: Bot = None, user_id: int = None):
     from config import clock, db, red
     logger.info(Fore.YELLOW + "Обновление базы данных..." + Fore.RESET)
+    if bot:
+        await bot.send_message(user_id, "Обновление базы данных...")
 
     try:
         # Обновление Тегов

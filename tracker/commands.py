@@ -1,24 +1,20 @@
 import logging
-import sys
+from argparse import Namespace
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s %(name)s:%(lineno)d %(levelname)s %(message)s',
-    handlers=[
-        logging.FileHandler('app.log', encoding='utf-8'),
-        logging.StreamHandler(sys.stdout)
-    ]
-)
-
-
+from aiogram import Bot
 from colorama import Fore  # noqa: E402
 
+from bot.factory import bot
 from config import arg_parser, clock, config, db, red  # noqa: E402
 from utils import check_envs, db_update, format_date, get_start_end_dates # noqa: E402
 
 
-def main():
-    args = arg_parser.parse_args() 
+async def end_workday(
+    args: Namespace = None,
+    bot: Bot = None,
+    user_id: int = None
+):
+    args = args or arg_parser.parse_args() 
     
     if is_debug := args.debug:
         config.MODE = "debug"
@@ -47,7 +43,7 @@ def main():
     }
     db.insert_user(**clock_user, **red_user)
     if args.init_db:
-        db_update()
+        await db_update(bot)
 
     activities = sorted(clock.get_activities(
         **{
@@ -58,16 +54,19 @@ def main():
     ), key=lambda x: x.date_start)
     if not activities:
         logger.info(Fore.YELLOW + "Нет задач для занесения трудочасов" + Fore.RESET)
+        if bot:
+            await bot.send_message(user_id, "Нет задач для занесения трудочасов")
         return
     db.insert_activities(activities)
     try:
         tracked_activities = red.track_activities(activities)
+        if bot:
+            await bot.send_message(user_id, f"Трудочасы занесены: {len(tracked_activities)}/{len(activities)}.")
         clock.mark_tracked(tracked_activities)
         if not is_debug:
             db.insert_time_entries(tracked_activities)
             db.insert_activities(tracked_activities)
     except Exception as e:
+        if bot:
+            await bot.send_message(user_id, f"Ошибка при трекинге трудочасов: {e}")
         logger.error(e)
-
-if __name__ == "__main__":
-    main()
