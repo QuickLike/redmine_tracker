@@ -16,9 +16,6 @@ class Config(BaseSettings):
     REDMINE_TOKEN: str
     USER_ID: str = None
     WORKSPACE_ID: str = None
-    BOT_TOKEN: str
-
-    PROXY_URL: str
 
     MODE: str = "prod"
 
