@@ -309,3 +309,12 @@ class Database:
             ]
         except Exception as e:
             logger.error(e)
+
+    def has_time_entry(self, activity_id: str) -> bool:
+        """Проверяет, есть ли запись о времени для активности"""
+        try:
+            result = self.cursor.execute("SELECT * FROM time_entry WHERE activity_id = ?", (activity_id,)).fetchone()
+            return bool(result)
+        except Exception as e:
+            logger.error(e)
+            return False

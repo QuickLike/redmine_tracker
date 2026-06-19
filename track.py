@@ -62,7 +62,7 @@ def main():
     db.insert_activities(activities)
     try:
         tracked_activities = red.track_activities(activities)
-        clock.mark_tracked(tracked_activities)
+        # clock.mark_tracked(tracked_activities)
         if not is_debug:
             db.insert_time_entries(tracked_activities)
             db.insert_activities(tracked_activities)

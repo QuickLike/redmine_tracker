@@ -91,7 +91,7 @@ class ClockifyAPI(ClockifyConfig):
                         time_spent=time_to_hour((end if end else datetime.utcnow()) - start),
                         date_start=start,
                         date_end=end,
-                        is_tracked=activity["billable"],
+                        is_tracked=db.has_time_entry(activity["id"]),
                         author_id=author["id"]
                     )
                 )
@@ -159,6 +159,7 @@ class ClockifyAPI(ClockifyConfig):
                     title=vetro_project["name"]
                 ) for vetro_project in vetro_projects]
     
+    # DEPRECATED
     def mark_tracked(self, activities: list[Activity]):
         """
         Помечает активности затреканными (Billable) на сервере Clockify
