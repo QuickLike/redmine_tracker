@@ -7,6 +7,7 @@ from classes.classes import Task
 from config import RedmineConfig, config
 from classes import Activity, ActivityType
 from exceptions import InvalidToken
+from utils import format_hours
 from .constants import (
     ACTIVITY_TYPE_BY_VETRO_PROJECT,
     CLOCKIFY_ACTIVITY_COMMENT_PREFIX,
@@ -48,7 +49,10 @@ class RedmineAPI(RedmineConfig):
                     if on_success:
                         on_success(activity)
                     tracked.append(activity)
-                    logger.info(f"{Fore.GREEN}{activity}: уже есть в Redmine {Fore.RESET}".ljust(100) + "✅")
+                    logger.info(
+                        f"{Fore.GREEN}{self.format_activity_result(activity, is_beginner)}"
+                        f"{Fore.RESET}".ljust(100) + "✅"
+                    )
                     continue
                 if not config.is_debug:
                     resp = requests.post(
@@ -70,7 +74,10 @@ class RedmineAPI(RedmineConfig):
                     if on_success:
                         on_success(activity)
                     tracked.append(activity)
-                    logger.info(f"{Fore.GREEN}{activity}: успешно {Fore.RESET}".ljust(100) + "✅")
+                    logger.info(
+                        f"{Fore.GREEN}{self.format_activity_result(activity, is_beginner)}"
+                        f"{Fore.RESET}".ljust(100) + "✅"
+                    )
                 else:
                     try:
                         errors = resp.json()["errors"]
@@ -92,6 +99,11 @@ class RedmineAPI(RedmineConfig):
             for activity in failed_activities:
                 logger.info(f"{Fore.RED}{activity}{Fore.RESET}".ljust(60) + "❌")
         return tracked
+
+    def format_activity_result(self, activity: Activity, is_beginner: bool = False) -> str:
+        """Форматирует строку результата переноса активности."""
+        hours = round(activity.time_spent / (2 if is_beginner else 1), 3)
+        return f"#{activity.task_id} | {format_hours(hours)} | {activity.description}"
 
     def get_comment(self, activity: Activity) -> str:
         """Формирует комментарий Redmine с внешним id активности Clockify."""
