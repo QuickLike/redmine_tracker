@@ -8,7 +8,7 @@ from tqdm import tqdm
 from config import ClockifyConfig, config
 from classes import Activity, Tag, VetroProject
 from exceptions import InvalidToken
-from utils import parse_task_id, time_to_hour
+from utils import format_hours, parse_task_id, time_to_hour
 from .constants import REQUEST_TIMEOUT
 
 
@@ -112,7 +112,7 @@ class ClockifyAPI(ClockifyConfig):
                     )
                 )
         logger.info(f"Сохранено задач: {len(result)}")
-        logger.info(f"Отработано часов: {time_worked_out_total:.3f}")
+        logger.info(f"Отработано часов: {format_hours(time_worked_out_total)}")
         return result
     
 
