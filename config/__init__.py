@@ -75,6 +75,11 @@ def configure_argument_parser():
         help='Режим отладки. Не загружает трудочасы в Redmine'
     )
     parser.add_argument(
+        '--dry-run',
+        action="store_true",
+        help='Предпросмотр. Показывает активности без их сохранения и отправки в Redmine'
+    )
+    parser.add_argument(
         '-i',
         '--init-db',
         action="store_true",
