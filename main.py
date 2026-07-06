@@ -8,7 +8,7 @@ from config.redmine import REDMINE_ISSUE_URL_TEMPLATE
 class ConsoleFormatter(logging.Formatter):
     """Форматирует консольные логи и делает номера задач Redmine кликабельными."""
 
-    ISSUE_PATTERN = re.compile(r"(?<![\w/])#(?P<issue_id>\d+)")
+    ISSUE_PATTERN = re.compile(r"#(?P<issue_id>\d+)")
 
     def format(self, record):
         message = super().format(record)
