@@ -1,3 +1,4 @@
 """Константы API-клиентов."""
 
 REQUEST_TIMEOUT = 30
+REDMINE_ISSUES_LIMIT = 100

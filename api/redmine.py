@@ -8,7 +8,7 @@ from config import RedmineConfig, config
 from classes import Activity, ActivityType
 from enums import ActivityTypes
 from exceptions import InvalidToken
-from .constants import REQUEST_TIMEOUT
+from .constants import REDMINE_ISSUES_LIMIT, REQUEST_TIMEOUT
 
 logger = logging.getLogger(__name__)
 
@@ -142,11 +142,13 @@ class RedmineAPI(RedmineConfig):
     def get_issues(self) -> list[Task]:
         """Получает задачи с сервера Redmine"""
         issues = []
-        for i in range(25):
+        offset = 0
+        total_count = None
+        while total_count is None or offset < total_count:
             resp = requests.get(
                 self.base_url + self.issues,
                 headers={"X-Redmine-Api-Key": self.token},
-                params={"limit": 100, "offset": 100 * i, "status_id": "*"},
+                params={"limit": REDMINE_ISSUES_LIMIT, "offset": offset, "status_id": "*"},
                 timeout=REQUEST_TIMEOUT,
             )
             if not resp.ok:
@@ -157,6 +159,8 @@ class RedmineAPI(RedmineConfig):
                 logger.error("Ошибка RedmineAPI: пустой ответ")
                 return []
             issues.extend(data["issues"])
+            total_count = data.get("total_count", len(issues))
+            offset += data.get("limit", REDMINE_ISSUES_LIMIT)
         return [Task(**{
             "id": issue["id"],
             "subject": issue["subject"],
