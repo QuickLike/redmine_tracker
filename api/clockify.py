@@ -112,7 +112,7 @@ class ClockifyAPI(ClockifyConfig):
                     )
                 )
         logger.info(f"Сохранено задач: {len(result)}")
-        logger.info(f"Отработано часов: {time_worked_out_total}")
+        logger.info(f"Отработано часов: {time_worked_out_total:.3f}")
         return result
     
 

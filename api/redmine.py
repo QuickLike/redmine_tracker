@@ -57,7 +57,7 @@ class RedmineAPI(RedmineConfig):
                         json={
                             "time_entry": {
                                 "issue_id": activity.task_id,
-                                "hours": activity.time_spent / (2 if is_beginner else 1),
+                                "hours": round(activity.time_spent / (2 if is_beginner else 1), 3),
                                 "activity_id": self.get_activity_type_id(activity),
                                 "comments": self.get_comment(activity),
                                 "spent_on": activity.date_start.strftime(self.datetime_format)

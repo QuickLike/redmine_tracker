@@ -11,7 +11,7 @@ from config import config
 logger = logging.getLogger(__name__)
 
 def time_to_hour(time: timedelta) -> float:
-    return time.total_seconds() / 3600
+    return round(time.total_seconds() / 3600, 3)
 
 def today_start() -> datetime:
     td = datetime.today()

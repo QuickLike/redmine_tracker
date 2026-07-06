@@ -80,9 +80,9 @@ class TrackingService:
         logger.info(f"{Fore.YELLOW}Предпросмотр переноса трудочасов{Fore.RESET}")
         logger.info(f"Найдено активностей: {len(activities)}")
         logger.info(f"Готово к переносу: {len(trackable_activities)}")
-        logger.info(f"Всего часов: {total_hours}")
+        logger.info(f"Всего часов: {total_hours:.3f}")
         for activity in trackable_activities:
             logger.info(
                 f"{activity.date_start.date()} | #{activity.task_id} | "
-                f"{activity.time_spent} ч | {activity.description}"
+                f"{activity.time_spent:.3f} ч | {activity.description}"
             )
