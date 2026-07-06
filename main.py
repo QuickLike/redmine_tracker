@@ -20,6 +20,7 @@ from utils import check_envs, db_update, get_start_end_dates # noqa: E402
 
 
 def main():
+    """Запускает CLI-сценарий переноса трудочасов из Clockify в Redmine."""
     args = arg_parser.parse_args() 
     
     if is_debug := args.debug:
