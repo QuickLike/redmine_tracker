@@ -24,4 +24,4 @@ redmine-tracker = "main:main"
 py-modules = ["main", "track", "utils", "enums", "exceptions"]
 
 [tool.setuptools.packages.find]
-include = ["api", "classes", "config", "db", "services"]
+include = ["api", "classes", "config", "db", "services", "migrations"]

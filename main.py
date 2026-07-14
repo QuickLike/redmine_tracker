@@ -76,7 +76,9 @@ def main():
         return
 
     if args.init_db:
+        db.run_migrations(config.MIGRATIONS_PATH)
         db_update(clock, db, red)
+        return
 
     try:
         TrackingService(
