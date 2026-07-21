@@ -1,4 +1,4 @@
-# [Redmine Tracker](https://github.com/QuickLike/redmine_tracker)
+# Redmine Tracker
 
 ## Описание:
 
@@ -21,10 +21,8 @@
 ![Пример](https://s686sas.storage.yandex.net/rdisk/6a2d5791ea3c702cb49f0aa4e3ddeb4b0a18ef534d33ac1577921796fa7f918e/68347d06/20rtLAu3u3ZLRqMT2Uf2DEa2hbpEsCZqsXeTwtuquk31yMeSEoyRF8DpBtv-P498wM53Dw2qo2ZNI7_n9S6eZQ==?uid=242286937&filename=Пример%20Clockify.png&disposition=inline&hash=&limit=0&content_type=image%2Fpng&owner_uid=242286937&fsize=75967&hid=87e0f79d157948ce5b962d68f96fda1f&media_type=image&tknv=v3&etag=79e05016a7ea094f07db2f502bda8c26&ts=6360ae8b4cd80&s=70ab255959c751cfa96c5dc6848f581bcca3178973ba9003652200278ac58720&pb=U2FsdGVkX1_lZF8bmjS5dNV_GgHPlP0wO1x1dpo0eIFQPRo2yX5WLuuV9Qa4yZo4n95LFujA-wW2-JGPlulKbcuL7h9fllNiDfwkYdHwSZY)
 
 ### Запуск:
-Клонируйте [репозиторий](https://github.com/QuickLike/redmine_tracker) и перейдите в него в командной строке:
+Склонируйте репозиторий командой из раздела «Code»/«Клонировать» на странице проекта, затем перейдите в его каталог:
 ```bash
-git clone https://github.com/QuickLike/redmine_tracker.git
-
 cd redmine_tracker
 ```
 Создайте виртуальное окружение и активируйте его
