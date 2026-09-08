@@ -107,7 +107,10 @@ class ClockifyAPI(ClockifyConfig):
                         time_spent=time_to_hour((end if end else datetime.utcnow()) - start),
                         date_start=start,
                         date_end=end,
-                        is_tracked=self.db.has_time_entry(activity["id"]),
+                        is_tracked=self.db.has_time_entry(
+                            activity["id"],
+                            start.date(),
+                        ),
                         author_id=author["id"]
                     )
                 )

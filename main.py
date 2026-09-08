@@ -58,9 +58,19 @@ def main():
         config.MODE = "debug"
     if is_dry_run := args.dry_run:
         config.MODE = "debug"
-    
+
     logger = logging.getLogger(__name__)
-    db = Database(config.DB_NAME, config.SQL_PATH)
+    db = Database(config.DB_NAME)
+    if args.init_db:
+        db.initialize(config.SQL_PATH)
+        db.run_migrations(config.MIGRATIONS_PATH)
+    elif not db.is_initialized(config.MIGRATIONS_PATH):
+        logger.error(
+            "База данных не инициализирована или требует обновления. "
+            "Запустите redmine-tracker -i"
+        )
+        return
+
     red = RedmineAPI(config.REDMINE_TOKEN)
     clock = ClockifyAPI(
         token=config.CLOCKIFY_TOKEN,
@@ -76,7 +86,6 @@ def main():
         return
 
     if args.init_db:
-        db.run_migrations(config.MIGRATIONS_PATH)
         db_update(clock, db, red)
         return
 
