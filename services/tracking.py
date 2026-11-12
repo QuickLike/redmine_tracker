@@ -19,7 +19,7 @@ def aggregate_activities(activities: list[Activity]) -> list[AggregatedActivity]
             activity.task_id,
             activity.tag_id,
             activity.project_id,
-            activity.vetro_project_id,
+            activity.activity_type_id,
             activity.date_start.date(),
         )
         grouped_activities.setdefault(key, []).append(activity)

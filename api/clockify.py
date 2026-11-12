@@ -1,16 +1,17 @@
-from datetime import datetime
 import logging
+from datetime import datetime
+from http import HTTPStatus
 
-from colorama import Fore
 import requests
+from colorama import Fore
 from tqdm import tqdm
 
+from classes import Activity, ClockifyActivity, ClockifyProject, Tag
 from config import ClockifyConfig, config
-from classes import Activity, Tag, VetroProject
 from exceptions import InvalidToken
 from utils import format_hours, parse_task_id, time_to_hour
-from .constants import REQUEST_TIMEOUT
 
+from .constants import REQUEST_TIMEOUT
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,12 @@ class ClockifyAPI(ClockifyConfig):
             logger.info(f"{Fore.YELLOW}В базе данных нет тегов! Обновите БД при помощи флага -i [--init-db]{Fore.RESET}")
             return []
         tags_by_id = {tag.id: tag for tag in tags}
+        default_activity_type_id = self.db.get_default_activity_type_id()
+        if default_activity_type_id is None:
+            logger.error(
+                "Не найдена деятельность «Разработка». Обновите данные флагом -i"
+            )
+            return []
 
         result = []
         for activity in tqdm(activities, desc="Парсинг задач"):
@@ -96,13 +103,31 @@ class ClockifyAPI(ClockifyConfig):
                     logger.error(f"Не найден автор активности {activity['id']}")
                     continue
 
+                clockify_activity_id = activity.get("taskId")
+                activity_type_id = (
+                    self.db.get_activity_type_id(
+                        activity["projectId"],
+                        clockify_activity_id,
+                    )
+                    if clockify_activity_id
+                    else default_activity_type_id
+                )
+                if activity_type_id is None:
+                    logger.error(
+                        "%s: выбранная деятельность Clockify %s не связана с Redmine. "
+                        "Обновите данные флагом -i",
+                        activity["timeInterval"]["start"],
+                        clockify_activity_id,
+                    )
+                    continue
+
                 result.append(
                     Activity(
                         id=activity["id"],
                         tag_id=tag_id,
                         task_id=task_id,
                         project_id=activity["projectId"],
-                        vetro_project_id=activity["taskId"],
+                        activity_type_id=activity_type_id,
                         description=activity["description"],
                         time_spent=time_to_hour((end if end else datetime.utcnow()) - start),
                         date_start=start,
@@ -170,67 +195,153 @@ class ClockifyAPI(ClockifyConfig):
             return result
         return self.db.get_tags()
     
-    def get_vetro_projects(self) -> list[VetroProject]:
+    def get_projects(self) -> list[ClockifyProject]:
+        """Получает все активные проекты рабочего пространства Clockify.
+
+        Returns:
+            Активные проекты, доступные для учёта времени.
         """
-        Получает с сервера Clockify Проекты (ДО) Ветро
+
+        result = []
+        page = 1
+        while True:
+            resp = requests.get(
+                self.base_url + self.projects_url,
+                params={"archived": False, "page": page, "page-size": 50},
+                headers={"X-API-KEY": self.token},
+                timeout=REQUEST_TIMEOUT,
+            )
+            if not resp.ok:
+                logger.error(f"Ошибка ClockifyAPI: {resp.text} {resp.status_code}")
+                resp.raise_for_status()
+            projects = resp.json()
+            result.extend(
+                ClockifyProject(id=project["id"], title=project["name"])
+                for project in projects
+                if not project.get("archived")
+            )
+            if len(projects) < 50:
+                return result
+            page += 1
+
+    def get_project_activities(self, project_id: str) -> list[ClockifyActivity]:
+        """Получает активные и завершённые Tasks проекта как деятельности.
+
+        Args:
+            project_id: Идентификатор проекта Clockify.
+
+        Returns:
+            Все найденные деятельности проекта.
         """
-        resp = requests.get(
-            self.base_url + self.projects_url,
-            headers={"X-API-KEY": self.token},
-            timeout=REQUEST_TIMEOUT,
-        )
-        if not resp.ok:
-            logger.error(f"Ошибка ClockifyAPI: {resp.text} {resp.status_code}")
-            resp.raise_for_status()
-        projects = resp.json()
-        for project in projects:
-            if not project.get("archived"):
+
+        result = {}
+        for is_active in (True, False):
+            page = 1
+            while True:
                 resp = requests.get(
-                    self.base_url + self.tasks_url(project.get("id")),
+                    self.base_url + self.tasks_url(project_id),
+                    params={
+                        "is-active": is_active,
+                        "page": page,
+                        "page-size": 50,
+                    },
                     headers={"X-API-KEY": self.token},
                     timeout=REQUEST_TIMEOUT,
                 )
                 if not resp.ok:
-                    logger.error(f"Ошибка ClockifyAPI: {resp.text} {resp.status_code}")
-                    resp.raise_for_status()
-                vetro_projects = resp.json()
-                return [VetroProject(
-                    id=vetro_project["id"],
-                    title=vetro_project["name"]
-                ) for vetro_project in vetro_projects]
-    
-    # DEPRECATED
-    def mark_tracked(self, activities: list[Activity]):
-        """
-        Помечает активности затреканными (Billable) на сервере Clockify
-        """
-        for activity in activities:
-            try:
-                if not config.is_debug:
-                    resp = requests.put(
-                        self.base_url + self.update_time_entry(
-                            activity_id=activity.id
-                        ), json={
-                            "billable": True,
-                            "start": activity.date_start.strftime(config.DATETIME_FORMAT),
-                            "end": activity.date_end.strftime(config.DATETIME_FORMAT) if activity.date_end else None,
-                            "description": activity.description,
-                            "tagIds": [activity.tag_id],
-                            "taskId": activity.vetro_project_id,
-                            "projectId": activity.project_id
-                        }, headers={
-                            "X-API-KEY": self.token
-                        },
-                        timeout=REQUEST_TIMEOUT,
+                    logger.error(
+                        f"Ошибка ClockifyAPI: {resp.text} {resp.status_code}"
                     )
-                if config.is_debug or resp.ok:
-                    logger.info(f"{Fore.GREEN}{activity}{Fore.RESET}".ljust(60) + "✅")
-                else:
-                    logger.debug(resp.text)
-                    logger.error(f"{Fore.RED}{activity}{Fore.RESET}".ljust(60) + "❌")
-            except Exception as e:
-                logger.error(e)
-                return
+                    resp.raise_for_status()
+                activities = resp.json()
+                for activity in activities:
+                    result[activity["id"]] = ClockifyActivity(
+                        id=activity["id"],
+                        project_id=project_id,
+                        title=activity["name"],
+                        is_active=activity["status"] == "ACTIVE",
+                    )
+                if len(activities) < 50:
+                    break
+                page += 1
+        return list(result.values())
+
+    def create_project_activity(
+        self,
+        project_id: str,
+        title: str,
+    ) -> ClockifyActivity:
+        """Создаёт деятельность внутри проекта Clockify.
+
+        Args:
+            project_id: Идентификатор проекта Clockify.
+            title: Название деятельности Redmine.
+
+        Returns:
+            Созданная деятельность Clockify.
+
+        Raises:
+            requests.HTTPError: Clockify отклонил создание деятельности.
+        """
+
+        resp = requests.post(
+            self.base_url + self.tasks_url(project_id),
+            params={"contains-assignee": False},
+            json={"name": title, "status": "ACTIVE"},
+            headers={"X-API-KEY": self.token},
+            timeout=REQUEST_TIMEOUT,
+        )
+        if resp.status_code != HTTPStatus.CREATED:
+            logger.error(f"Ошибка ClockifyAPI: {resp.text} {resp.status_code}")
+            resp.raise_for_status()
+        activity = resp.json()
+        return ClockifyActivity(
+            id=activity["id"],
+            project_id=project_id,
+            title=activity["name"],
+        )
+
+    def update_project_activity(
+        self,
+        activity: ClockifyActivity,
+        title: str,
+        is_active: bool,
+    ) -> ClockifyActivity:
+        """Обновляет название и доступность деятельности в Clockify.
+
+        Args:
+            activity: Изменяемая деятельность Clockify.
+            title: Актуальное название из Redmine.
+            is_active: Доступность деятельности для выбора.
+
+        Returns:
+            Обновлённая деятельность Clockify.
+
+        Raises:
+            requests.HTTPError: Clockify отклонил обновление деятельности.
+        """
+
+        resp = requests.put(
+            f"{self.base_url}{self.tasks_url(activity.project_id)}/{activity.id}",
+            params={"contains-assignee": False},
+            json={
+                "name": title,
+                "status": "ACTIVE" if is_active else "DONE",
+            },
+            headers={"X-API-KEY": self.token},
+            timeout=REQUEST_TIMEOUT,
+        )
+        if resp.status_code != HTTPStatus.OK:
+            logger.error(f"Ошибка ClockifyAPI: {resp.text} {resp.status_code}")
+            resp.raise_for_status()
+        updated = resp.json()
+        return ClockifyActivity(
+            id=updated["id"],
+            project_id=activity.project_id,
+            title=updated["name"],
+            activity_type_id=activity.activity_type_id,
+            is_active=updated["status"] == "ACTIVE",
+        )
 
     def _check_token(self, token: str) -> str:
         """Проверяет токен"""

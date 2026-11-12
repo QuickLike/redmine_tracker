@@ -45,7 +45,7 @@ from api.redmine import RedmineAPI  # noqa: E402
 from config import arg_parser, config  # noqa: E402
 from db.db import Database  # noqa: E402
 from services.tracking import TrackingService  # noqa: E402
-from utils import check_envs, db_update, get_start_end_dates # noqa: E402
+from utils import check_envs, db_update, get_start_end_dates  # noqa: E402
 
 
 def main():

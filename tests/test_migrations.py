@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from classes import Activity
+from classes import Activity, ActivityType, ClockifyActivity
 from db.db import Database
 from migrations.a7f3c9e1_redmine_clockify_relation import (
     upgrade as upgrade_redmine_clockify_relation,
@@ -39,6 +39,12 @@ class MigrationTestCase(TestCase):
             migration = db.cursor.execute(
                 "SELECT name, executed_at FROM migration"
             ).fetchall()
+            clockify_activity_columns = {
+                row[1]
+                for row in db.cursor.execute(
+                    "PRAGMA table_info(clockify_activity)"
+                ).fetchall()
+            }
             activity_foreign_keys = {
                 row[3]: row[2]
                 for row in db.cursor.execute(
@@ -47,13 +53,20 @@ class MigrationTestCase(TestCase):
             }
 
             self.assertIn("time_entry_id", activity_columns)
+            self.assertIn("activity_type_id", activity_columns)
+            self.assertNotIn("vetro_project_id", activity_columns)
             self.assertNotIn("activity_id", time_entry_columns)
+            self.assertEqual(
+                clockify_activity_columns,
+                {"id", "project_id", "activity_type_id", "title", "is_active"},
+            )
             self.assertEqual(activity_foreign_keys["time_entry_id"], "time_entry")
             self.assertEqual(
                 [row[0] for row in migration],
                 [
                     "a7f3c9e1_redmine_clockify_relation.py",
                     "b4f2c8d1_clockify_activity_transfer.py",
+                    "c8d4e2f1_clockify_activities.py",
                 ],
             )
             self.assertTrue(all(row[1] for row in migration))
@@ -110,7 +123,7 @@ class MigrationTestCase(TestCase):
             activity = Activity(
                 id="clockify-id",
                 author_id=1,
-                vetro_project_id="vetro-project",
+                activity_type_id=57,
                 task_id=64774,
                 tag_id="tag",
                 description="Работа",
@@ -123,6 +136,11 @@ class MigrationTestCase(TestCase):
 
             db.insert_time_entry(activity, [activity], 42)
 
+            activity_type_id = db.cursor.execute(
+                "SELECT activity_type_id FROM time_entry WHERE id = 42 LIMIT 1"
+            ).fetchone()[0]
+
+            self.assertEqual(activity_type_id, 57)
             self.assertTrue(
                 db.has_time_entry(
                     "clockify-id",
@@ -165,4 +183,34 @@ class MigrationTestCase(TestCase):
             ).fetchone()[0]
 
             self.assertEqual(count, 2)
+            db.con.close()
+
+    def test_activity_type_relations_are_saved_and_resolved(self):
+        """База находит деятельность по проекту и Task Clockify."""
+
+        with TemporaryDirectory() as directory:
+            db_path = Path(directory) / "tracker.db"
+            db = Database(str(db_path))
+            db.initialize("config/RedmineTracker.sql")
+            db.run_migrations("migrations")
+            db.sync_activity_types(
+                [
+                    ActivityType(id=9, title="Разработка"),
+                    ActivityType(id=57, title="Code review"),
+                ]
+            )
+            db.insert_clockify_activities(
+                [
+                    ClockifyActivity(
+                        id="review",
+                        project_id="vetro",
+                        title="Code review",
+                        activity_type_id=57,
+                    )
+                ]
+            )
+
+            self.assertEqual(db.get_default_activity_type_id(), 9)
+            self.assertEqual(db.get_activity_type_id("vetro", "review"), 57)
+            self.assertIsNone(db.get_activity_type_id("ml", "review"))
             db.con.close()

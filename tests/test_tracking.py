@@ -16,7 +16,7 @@ class TrackingServiceTestCase(TestCase):
         values = {
             "id": activity_id,
             "author_id": 1,
-            "vetro_project_id": "vetro-project",
+            "activity_type_id": 9,
             "task_id": 51906,
             "tag_id": "tag",
             "description": description,
@@ -108,6 +108,22 @@ class TrackingServiceTestCase(TestCase):
             [
                 self.create_activity("first", "Доработки"),
                 self.create_activity("second", "Доработки", task_id=60130),
+            ]
+        )
+
+        self.assertEqual(len(result), 2)
+
+    def test_activities_with_different_types_are_not_merged(self):
+        """Разные деятельности образуют отдельные записи Redmine."""
+
+        result = aggregate_activities(
+            [
+                self.create_activity("first", "Доработки"),
+                self.create_activity(
+                    "second",
+                    "Доработки",
+                    activity_type_id=57,
+                ),
             ]
         )
 

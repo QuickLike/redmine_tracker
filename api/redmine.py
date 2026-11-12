@@ -1,18 +1,15 @@
 import logging
 
-from colorama import Fore
 import requests
+from colorama import Fore
 
+from classes import Activity, ActivityType
 from classes.classes import Task
 from config import RedmineConfig, config
-from classes import Activity, ActivityType
 from exceptions import InvalidToken
 from utils import format_hours
-from .constants import (
-    ACTIVITY_TYPE_BY_VETRO_PROJECT,
-    DEFAULT_ACTIVITY_TYPE,
-    REQUEST_TIMEOUT,
-)
+
+from .constants import REQUEST_TIMEOUT
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +46,7 @@ class RedmineAPI(RedmineConfig):
                             "time_entry": {
                                 "issue_id": activity.task_id,
                                 "hours": round(activity.time_spent / (2 if is_beginner else 1), 3),
-                                "activity_id": self.get_activity_type_id(activity),
+                                "activity_id": activity.activity_type_id,
                                 "comments": activity.description,
                                 "spent_on": activity.date_start.strftime(self.datetime_format)
                             }
@@ -92,13 +89,6 @@ class RedmineAPI(RedmineConfig):
         hours = round(activity.time_spent / (2 if is_beginner else 1), 3)
         return f"#{activity.task_id} | {format_hours(hours)} | {activity.description}"
 
-    def get_activity_type_id(self, activity: Activity) -> int:
-        """Возвращает тип деятельности Redmine для активности Clockify."""
-        return ACTIVITY_TYPE_BY_VETRO_PROJECT.get(
-            activity.vetro_project_id,
-            DEFAULT_ACTIVITY_TYPE,
-        )
-    
     def get_time_entry_activities(self) -> list[ActivityType]:
         """Получает виды Деятельности с сервера Redmine"""
         resp = requests.get(

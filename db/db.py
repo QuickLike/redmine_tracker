@@ -1,15 +1,12 @@
+import logging
+import sqlite3 as sq
 from datetime import date
 from importlib.util import module_from_spec, spec_from_file_location
-import logging
 from pathlib import Path
-import sqlite3 as sq
 
-from colorama import Fore
-
-from classes import Activity, ActivityType, Tag, VetroProject
+from classes import Activity, ActivityType, ClockifyActivity, Tag
 from classes.classes import Task
 from db.constants import USER_LOOKUP_FIELDS
-from enums import ActivityTypes
 
 logger = logging.getLogger(__name__)
 
@@ -127,7 +124,7 @@ class Database:
                        date_start,
                        date_end,
                        is_tracked,
-                       vetro_project_id,
+                       activity_type_id,
                        tag_id,
                        task_id,
                        project_id,
@@ -139,7 +136,7 @@ class Database:
                        date_start = excluded.date_start,
                        date_end = excluded.date_end,
                        is_tracked = excluded.is_tracked,
-                       vetro_project_id = excluded.vetro_project_id,
+                       activity_type_id = excluded.activity_type_id,
                        tag_id = excluded.tag_id,
                        task_id = excluded.task_id,
                        project_id = excluded.project_id,
@@ -151,7 +148,7 @@ class Database:
                         act.date_start.isoformat(sep=" "),
                         act.date_end.isoformat(sep=" ") if act.date_end else None,
                         act.is_tracked,
-                        act.vetro_project_id,
+                        act.activity_type_id,
                         act.tag_id,
                         act.task_id,
                         act.project_id,
@@ -196,7 +193,7 @@ class Database:
                     activity.description,
                     activity.time_spent,
                     activity.task_id,
-                    ActivityTypes.DEVELOPMENT,
+                    activity.activity_type_id,
                     activity.author_id,
                 )
             )
@@ -246,31 +243,59 @@ class Database:
             self.con.commit()
 
     
-    def insert_vetro_projects(self, vetro_projects: list[VetroProject]):
-        """Сохраняет в базу данных Проекты (ДО) Ветро Clockify"""
-        if not vetro_projects:
+    def insert_clockify_activities(
+        self,
+        clockify_activities: list[ClockifyActivity],
+    ):
+        """Сохраняет соответствия деятельностей Redmine и Tasks Clockify.
+
+        Args:
+            clockify_activities: Деятельности, настроенные в проектах Clockify.
+        """
+
+        if not clockify_activities:
             return
         try:
-            for vetro_project in vetro_projects:
+            for activity in clockify_activities:
                 self.cursor.execute(
-                    """INSERT INTO vetro_project VALUES(?, ?)
-                    ON CONFLICT(id) DO UPDATE SET title = excluded.title""",
-                    (vetro_project.id, vetro_project.title)
+                    """INSERT INTO clockify_activity(
+                           id, project_id, activity_type_id, title, is_active
+                       ) VALUES(?, ?, ?, ?, ?)
+                       ON CONFLICT(project_id, activity_type_id) DO UPDATE SET
+                           id = excluded.id,
+                           title = excluded.title,
+                           is_active = excluded.is_active""",
+                    (
+                        activity.id,
+                        activity.project_id,
+                        activity.activity_type_id,
+                        activity.title,
+                        activity.is_active,
+                    ),
                 )
         except sq.Error as e:
             self.con.rollback()
-            logger.error(f"Не удалось сохранить проекты Ветро: {e}")
+            logger.error(f"Не удалось сохранить деятельности Clockify: {e}")
         else:
             self.con.commit()
 
-    def insert_activity_types(self, activity_types: list[ActivityType]):
-        """Сохраняет в базу данных Деятельности Redmine"""
+    def sync_activity_types(self, activity_types: list[ActivityType]):
+        """Синхронизирует локальный справочник деятельностей Redmine.
+
+        Args:
+            activity_types: Актуальные активные деятельности Redmine.
+        """
+
         try:
+            self.cursor.execute("UPDATE activity_type SET is_active = false")
             for activity_type in activity_types:
                 self.cursor.execute(
-                    """INSERT INTO activity_type VALUES(?, ?)
-                    ON CONFLICT(id) DO UPDATE SET title = excluded.title""",
-                    (activity_type.id, activity_type.title)
+                    """INSERT INTO activity_type(id, title, is_active)
+                       VALUES(?, ?, true)
+                       ON CONFLICT(id) DO UPDATE SET
+                           title = excluded.title,
+                           is_active = true""",
+                    (activity_type.id, activity_type.title),
                 )
         except sq.Error as e:
             self.con.rollback()
@@ -404,29 +429,91 @@ class Database:
         except Exception as e:
             logger.error(e)
             
-    def get_vetro_projects(self) -> list[VetroProject]:
-        """Получает Проекты Ветро из бд"""
+    def get_clockify_activities(self) -> list[ClockifyActivity]:
+        """Возвращает сохранённые соответствия деятельностей Clockify.
+
+        Returns:
+            Деятельности Clockify с идентификаторами Redmine.
+        """
+
         try:
             return [
-                VetroProject(**{
-                    "id": vetro_project[0],
-                    "title": vetro_project[1]
-                }) for vetro_project in self.cursor.execute("SELECT * FROM vetro_project").fetchall()
+                ClockifyActivity(
+                    id=activity[0],
+                    project_id=activity[1],
+                    activity_type_id=activity[2],
+                    title=activity[3],
+                    is_active=bool(activity[4]),
+                )
+                for activity in self.cursor.execute(
+                    """SELECT id, project_id, activity_type_id, title, is_active
+                       FROM clockify_activity"""
+                ).fetchall()
             ]
         except Exception as e:
             logger.error(e)
-            
-    def get_activity_types(self) -> list[ActivityType]:
-        """Получает Виды деятельности из бд"""
+
+    def get_activity_types(self, active_only: bool = False) -> list[ActivityType]:
+        """Возвращает деятельности Redmine из локального справочника.
+
+        Args:
+            active_only: Возвращать только доступные для выбора деятельности.
+
+        Returns:
+            Найденные деятельности Redmine.
+        """
+
         try:
             return [
-                ActivityType(**{
-                    "id": activity_type[0],
-                    "title": activity_type[1]
-                }) for activity_type in self.cursor.execute("SELECT * FROM activity_type").fetchall()
+                ActivityType(id=activity_type[0], title=activity_type[1])
+                for activity_type in self.cursor.execute(
+                    """SELECT id, title
+                       FROM activity_type
+                       WHERE is_active = true OR NOT ?""",
+                    (active_only,),
+                ).fetchall()
             ]
         except Exception as e:
             logger.error(e)
+
+    def get_activity_type_id(
+        self,
+        project_id: str,
+        clockify_activity_id: str,
+    ) -> int | None:
+        """Находит деятельность Redmine по выбранному Task Clockify.
+
+        Args:
+            project_id: Идентификатор проекта Clockify.
+            clockify_activity_id: Идентификатор Task Clockify.
+
+        Returns:
+            Идентификатор деятельности Redmine либо None при отсутствии связи.
+        """
+
+        result = self.cursor.execute(
+            """SELECT activity_type_id
+               FROM clockify_activity
+               WHERE project_id = ? AND id = ?
+               LIMIT 1""",
+            (project_id, clockify_activity_id),
+        ).fetchone()
+        return result[0] if result else None
+
+    def get_default_activity_type_id(self) -> int | None:
+        """Возвращает ID деятельности «Разработка» для пустого Task Clockify.
+
+        Returns:
+            Идентификатор активной деятельности либо None, если справочник не обновлён.
+        """
+
+        result = self.cursor.execute(
+            """SELECT id
+               FROM activity_type
+               WHERE title = 'Разработка' AND is_active = true
+               LIMIT 1"""
+        ).fetchone()
+        return result[0] if result else None
 
     def has_time_entry(self, activity_id: str, activity_date: date) -> bool:
         """Проверяет перенос активности Clockify за указанную дату.
