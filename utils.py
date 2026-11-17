@@ -64,7 +64,7 @@ def db_update(clock, db, red):
         logger.info(f"{Fore.YELLOW}Обновление Тегов...\n{Fore.RESET}")
         db_tags = db.get_tags() or []
         new_tags = []
-        clock_tags = clock.get_tags(is_updating=True, **{"page-size": clock.tags_count})
+        clock_tags = clock.get_tags(is_updating=True)
         if clock_tags:
             new_tags = [tag for tag in clock_tags if tag not in db_tags]
 

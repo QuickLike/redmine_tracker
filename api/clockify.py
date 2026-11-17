@@ -77,7 +77,7 @@ class ClockifyAPI(ClockifyConfig):
                 tag = tags_by_id.get(tag_id)
 
                 if not tag:
-                    tag = self.get_tags(True, tag_id=tag_id, **{"page-size": self.tags_count})
+                    tag = self.get_tags(True, tag_id=tag_id)
                     if isinstance(tag, Tag):
                         self.db.insert_tags([tag])
                         tags_by_id[tag.id] = tag
@@ -144,24 +144,50 @@ class ClockifyAPI(ClockifyConfig):
         return result
     
 
-    def get_tags(self, is_updating=False, tag_id="", **kwargs) -> list[Tag] | Tag | None:
+    def get_tags(
+        self,
+        is_updating: bool = False,
+        tag_id: str = "",
+        **kwargs,
+    ) -> list[Tag] | Tag | None:
+        """Получает теги Clockify или один тег по идентификатору.
+
+        Args:
+            is_updating: Загрузить актуальные данные из Clockify вместо локальной БД.
+            tag_id: Идентификатор одного тега Clockify.
+            **kwargs: Дополнительные query-параметры API Clockify.
+
+        Returns:
+            Список тегов, один тег, если задан tag_id, или None, если тег не найден.
         """
-        Получает с сервера Clockify теги
-            name: str - optional
-            archived: bool - optional
-            page-size: int - optional
-            page: int - optional
-        """
+
         if is_updating:
+            if tag_id:
+                resp = requests.get(
+                    f"{self.base_url}{self.tags_url}/{tag_id}",
+                    headers={"X-API-KEY": self.token},
+                    timeout=REQUEST_TIMEOUT,
+                )
+                if resp.status_code == HTTPStatus.NOT_FOUND:
+                    return None
+                if not resp.ok:
+                    logger.error(
+                        f"Ошибка ClockifyAPI: {resp.text} {resp.status_code}"
+                    )
+                    resp.raise_for_status()
+                tag = resp.json()
+                return Tag(id=tag["id"], title=tag["name"])
+
             page = 1
-            page_size = int(kwargs.get("page-size", self.tags_count))
+            page_size = int(kwargs.get("page-size", self.page_size))
             result = []
             while True:
                 params = {
                     "sort-column": "name",
                     "sort-order": "descending",
                     **kwargs,
-                    "page": page
+                    "page": page,
+                    "page-size": page_size,
                 }
                 resp = requests.get(
                     self.base_url + self.tags_url,
@@ -179,17 +205,11 @@ class ClockifyAPI(ClockifyConfig):
                         id=tag["id"],
                         title=tag["name"]
                     )
-                    if tag_id and tag_id == clockify_tag.id:
-                        return clockify_tag
-                    if not tag_id:
-                        result.append(clockify_tag)
+                    result.append(clockify_tag)
 
                 if len(tags) < page_size:
                     break
                 page += 1
-
-            if tag_id:
-                return None
 
             logger.debug(f"{Fore.YELLOW}Получено тегов: {len(result)}.{Fore.RESET}")
             return result
@@ -207,7 +227,11 @@ class ClockifyAPI(ClockifyConfig):
         while True:
             resp = requests.get(
                 self.base_url + self.projects_url,
-                params={"archived": False, "page": page, "page-size": 50},
+                params={
+                    "archived": False,
+                    "page": page,
+                    "page-size": self.page_size,
+                },
                 headers={"X-API-KEY": self.token},
                 timeout=REQUEST_TIMEOUT,
             )
@@ -220,7 +244,7 @@ class ClockifyAPI(ClockifyConfig):
                 for project in projects
                 if not project.get("archived")
             )
-            if len(projects) < 50:
+            if len(projects) < self.page_size:
                 return result
             page += 1
 
@@ -243,7 +267,7 @@ class ClockifyAPI(ClockifyConfig):
                     params={
                         "is-active": is_active,
                         "page": page,
-                        "page-size": 50,
+                        "page-size": self.page_size,
                     },
                     headers={"X-API-KEY": self.token},
                     timeout=REQUEST_TIMEOUT,
@@ -261,7 +285,7 @@ class ClockifyAPI(ClockifyConfig):
                         title=activity["name"],
                         is_active=activity["status"] == "ACTIVE",
                     )
-                if len(activities) < 50:
+                if len(activities) < self.page_size:
                     break
                 page += 1
         return list(result.values())

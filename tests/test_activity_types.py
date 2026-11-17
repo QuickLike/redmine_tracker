@@ -143,6 +143,116 @@ class ActivityTypeSyncServiceTestCase(TestCase):
         )
 
 
+class ClockifyReferenceLoadingTestCase(TestCase):
+    """Проверяет экономную загрузку справочников Clockify."""
+
+    @patch("api.clockify.requests.get")
+    def test_get_tags_uses_maximum_base_api_page_size(self, get):
+        """Все теги рабочего пространства запрашиваются крупными страницами."""
+
+        from api.clockify import ClockifyAPI
+
+        response = Mock(ok=True)
+        response.json.return_value = [{"id": "tag", "name": "51906 Работа"}]
+        get.return_value = response
+        clock = ClockifyAPI.__new__(ClockifyAPI)
+        clock.base_url = "https://clockify.example"
+        clock.tags_url = "/workspaces/workspace/tags"
+        clock.page_size = 5000
+        clock.token = "token"
+
+        self.assertEqual(
+            clock.get_tags(is_updating=True),
+            [Tag(id="tag", title="51906 Работа")],
+        )
+        self.assertEqual(get.call_count, 1)
+        self.assertEqual(get.call_args.kwargs["params"]["page-size"], 5000)
+
+    @patch("api.clockify.requests.get")
+    def test_get_tag_by_id_uses_direct_endpoint(self, get):
+        """Неизвестный локально тег загружается одним адресным запросом."""
+
+        from api.clockify import ClockifyAPI
+
+        response = Mock(ok=True, status_code=200)
+        response.json.return_value = {"id": "tag", "name": "51906 Работа"}
+        get.return_value = response
+        clock = ClockifyAPI.__new__(ClockifyAPI)
+        clock.base_url = "https://clockify.example"
+        clock.tags_url = "/workspaces/workspace/tags"
+        clock.token = "token"
+
+        self.assertEqual(
+            clock.get_tags(is_updating=True, tag_id="tag"),
+            Tag(id="tag", title="51906 Работа"),
+        )
+        get.assert_called_once()
+        self.assertEqual(
+            get.call_args.args[0],
+            "https://clockify.example/workspaces/workspace/tags/tag",
+        )
+
+    @patch("api.clockify.requests.get")
+    def test_get_projects_uses_maximum_base_api_page_size(self, get):
+        """Проекты рабочего пространства запрашиваются крупными страницами."""
+
+        from api.clockify import ClockifyAPI
+
+        response = Mock(ok=True)
+        response.json.return_value = [
+            {"id": "project", "name": "Ветро", "archived": False}
+        ]
+        get.return_value = response
+        clock = ClockifyAPI.__new__(ClockifyAPI)
+        clock.base_url = "https://clockify.example"
+        clock.projects_url = "/workspaces/workspace/projects"
+        clock.page_size = 5000
+        clock.token = "token"
+
+        self.assertEqual(
+            clock.get_projects(),
+            [ClockifyProject(id="project", title="Ветро")],
+        )
+        self.assertEqual(get.call_args.kwargs["params"]["page-size"], 5000)
+
+    @patch("api.clockify.requests.get")
+    def test_get_project_activities_uses_maximum_base_api_page_size(self, get):
+        """Активные и завершённые Tasks запрашиваются крупными страницами."""
+
+        from api.clockify import ClockifyAPI
+
+        active_response = Mock(ok=True)
+        active_response.json.return_value = [
+            {"id": "activity", "name": "Разработка", "status": "ACTIVE"}
+        ]
+        done_response = Mock(ok=True)
+        done_response.json.return_value = []
+        get.side_effect = [active_response, done_response]
+        clock = ClockifyAPI.__new__(ClockifyAPI)
+        clock.base_url = "https://clockify.example"
+        clock.projects_url = "/workspaces/workspace/projects"
+        clock.page_size = 5000
+        clock.token = "token"
+
+        self.assertEqual(
+            clock.get_project_activities("project"),
+            [
+                ClockifyActivity(
+                    id="activity",
+                    project_id="project",
+                    title="Разработка",
+                )
+            ],
+        )
+        self.assertEqual(get.call_count, 2)
+        self.assertTrue(
+            all(
+                call.kwargs["params"]["page-size"] == 5000
+                for call in get.call_args_list
+            )
+        )
+
+
 class ClockifyActivityParsingTestCase(TestCase):
     """Проверяет преобразование выбранного Task в деятельность Redmine."""
 
